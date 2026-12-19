@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Universal Storyboard Studio Pro v6.4 — Full Suite (Auto-Sync, Horror, Continuity & Monolog)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .toast { transition: opacity 0.25s ease, transform 0.25s ease; }
+    textarea::-webkit-scrollbar, .custom-scroll::-webkit-scrollbar { width: 8px; height: 6px; }
+    textarea::-webkit-scrollbar-thumb, .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    .chip-btn { transition: all 0.18s ease; }
+    .chip-btn:active { transform: scale(0.97); }
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      header, #leftPanel, #rightToolbar, #historySection, #sceneCopyButtonsWrap, #flowTip, footer, #toast { display: none !important; }
+      main { display: block !important; max-width: 100% !important; padding: 0 !important; }
+      #outputSection { border: none !important; background: #fff !important; box-shadow: none !important; padding: 0 !important; }
+      #output { display: none !important; }
+      #cardPreview { display: block !important; color: #111 !important; }
+      .scene-card { background: #fff !important; border: 1px solid #ccc !important; color: #111 !important; break-inside: avoid; margin-bottom: 12px !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-900/95 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold text-amber-400 flex flex-wrap items-center gap-2">
+          <span>🎬</span> Universal Storyboard Studio Pro
+          <span class="text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded-full">v6.4 Full Suite</span>
+        </h1>
+        <p class="text-[11px] sm:text-xs text-slate-400">174 Tema (+Horor) • 49 Gaya Visual • 8 Serial Anak + 3 Preset Horor • Auto-Sync Scene↔Dialog • Last-Frame Handoff • Monolog Panjang • Character Sheet • Bilingual • YouTube Pack</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="randomAll()" class="px-3 py-2 text-xs font-bold rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition">🎲 Acak Ide</button>
+        <button onclick="downloadTxt()" class="px-3 py-2 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">⬇️ .TXT</button>
+        <button onclick="downloadMd()" class="px-3 py-2 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 transition">📝 .MD</button>
+        <button onclick="downloadJson()" class="px-3 py-2 text-xs font-bold rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 transition">💾 .JSON</button>
+        <button onclick="printStoryboard()" class="px-3 py-2 text-xs font-bold rounded-xl bg-purple-600/30 hover:bg-purple-600/50 border border-purple-500/40 text-purple-200 transition">🖨️ Cetak / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 py-5 w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Panel Kiri -->
+    <div id="leftPanel" class="lg:col-span-6 space-y-4">
+
+      <!-- Tab Mode -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-1.5 flex gap-1.5">
+        <button id="tabAuto" onclick="switchMode('auto')" class="flex-1 py-2 text-xs font-bold rounded-xl bg-amber-500 text-slate-950 transition">⚡ Mode Otomatis (Smart Sync)</button>
+        <button id="tabManual" onclick="switchMode('manual')" class="flex-1 py-2 text-xs font-bold rounded-xl text-slate-400 hover:text-white transition">✍️ Mode Manual (Edit Scene)</button>
+      </div>
+
+      <!-- Panduan Cepat untuk Pengguna Baru -->
+      <section class="bg-slate-900/60 border border-emerald-500/30 rounded-2xl p-4 text-[11px] text-slate-300 leading-relaxed">
+        <h2 class="text-xs font-bold text-emerald-300 mb-1">Cara Pakai (4 Langkah)</h2>
+        <p>1️⃣ Pilih preset di bawah, atau pilih tema dan gaya sendiri. &nbsp;2️⃣ Biarkan durasi 8 detik dan Auto-Sync aktif. &nbsp;3️⃣ Cek kotak peringatan di atas kartu scene; kalau ada ⚠️, perbaiki dulu. &nbsp;4️⃣ Buka Google Flow lalu salin Master Prompt dan Scene 1, 2, 3 secara berurutan.</p>
+      </section>
+
+      <!-- Quick Series Bar: 8 Serial Anak + 3 Preset Horor -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-lg">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[11px] font-bold uppercase tracking-wider text-sky-400">📺 Preset Cepat: 8 Serial Video Anak</h2>
+            <span class="text-[10px] text-slate-400">Klik untuk auto-isi karakter & gaya</span>
+          </div>
+          <div id="seriesChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="pt-2 border-t border-slate-800 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[11px] font-bold uppercase tracking-wider text-rose-400">👻 Preset Cepat: Horor & Misteri Folklore</h2>
+            <span class="text-[10px] text-slate-400">Auto-set monolog panjang & pencahayaan gelap</span>
+          </div>
+          <div id="horrorChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </section>
+
+      <!-- Card 1: Tema, Gaya & Filter -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">1. Pilihan Tema & Gaya Visual</h2>
+          <label class="flex items-center gap-1.5 text-[11px] font-medium text-emerald-300 cursor-pointer bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
+            <input id="autoPresetToggle" type="checkbox" checked class="accent-emerald-400 rounded" />
+            Auto-Sesuaikan
+          </label>
+        </div>
+
+        <!-- Search & Kategori Filter -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <div class="sm:col-span-7">
+            <input id="themeSearch" type="text" oninput="filterThemeOptions()" placeholder="🔎 Cari tema (contoh: horor, kotak makan, dinosaurus, salat, kepiting)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-amber-400" />
+          </div>
+          <div class="sm:col-span-5">
+            <select id="categoryFilter" onchange="filterThemeOptions()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:border-amber-400">
+              <option value="all">Semua Tema (174)</option>
+              <option value="horror">👻 Horor & Misteri (3)</option>
+              <option value="kids_only">Khusus Anak (100 Tema)</option>
+              <option value="universal_only">Universal & Horor (74)</option>
+              <option value="kids_adv">A. Petualangan Anak</option>
+              <option value="kids_edu">B. Edukasi Anak</option>
+              <option value="kids_moral">C. Dongeng & Moral</option>
+              <option value="kids_animal">D. Hewan & Alam</option>
+              <option value="kids_daily">E. Keseharian Anak</option>
+              <option value="kids_islamic">F. Islami Anak</option>
+              <option value="kids_comedy">G. Komedi Anak</option>
+              <option value="food">Kuliner & Minuman</option>
+              <option value="edu">Edukasi Umum</option>
+              <option value="adv">Petualangan Umum</option>
+              <option value="story">Cerita, Silat & Tech</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tema Select -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-medium text-slate-300">Pilih Tema (<span id="themeCountLabel">174</span> tersedia)</label>
+            <label class="flex items-center gap-1.5 text-[11px] text-amber-300 cursor-pointer">
+              <input id="manualThemeToggle" type="checkbox" onchange="toggleManualTheme()" class="accent-amber-400 rounded" />
+              Tulis Tema Manual
+            </label>
+          </div>
+          <select id="themeSelect" onchange="onThemeChange()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-400"></select>
+          <input id="manualThemeInput" type="text" placeholder="Contoh: Rekaman malam di rumah tua desa yang menyimpan suara langkah kaki..." class="hidden w-full bg-slate-950 border border-amber-500/60 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
+          <div id="presetBanner" class="text-[11px] bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 rounded-xl px-3 py-2 leading-snug">
+            ✅ <strong>Smart Preset Aktif:</strong> Pilih tema apa saja, semua pengaturan otomatis menyesuaikan.
+          </div>
+        </div>
+
+        <!-- Gaya Visual (49 Pilihan + Manual) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-medium text-slate-300">Gaya Visual (49 Pilihan + Manual)</label>
+            <label class="flex items-center gap-1.5 text-[11px] text-amber-300 cursor-pointer">
+              <input id="manualStyleToggle" type="checkbox" onchange="toggleManualStyle()" class="accent-amber-400 rounded" />
+              Tulis Gaya Manual
+            </label>
+          </div>
+          <select id="styleSelect" onchange="handleGenerate()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-400">
+            <optgroup label="👻 3 Gaya Horor & Misteri">
+              <option value="Cinematic Indonesian Folklore Horror (35mm grain, eerie mist, chiaroscuro)">Cinematic Indonesian Folklore Horror (Kabut & Bayangan)</option>
+              <option value="Found Footage Analog Horror 35mm (VHS scanlines, flashlight beams, tension)">Found Footage Analog Horror 35mm (Senter & VHS)</option>
+              <option value="Gothic Candlelight Mystery (deep shadows, cold teal-amber contrast)">Gothic Candlelight Mystery (Lilin & Kontras Gelap)</option>
+            </optgroup>
+            <optgroup label="🧸 15 Gaya Visual Video Anak">
+              <option value="Premium 3D Family Animation">Premium 3D Family Animation (Ekspresif & Sinematik)</option>
+              <option value="3D Chibi Cartoon">3D Chibi Cartoon (Kepala Besar, Lucu & Imut)</option>
+              <option value="Claymation (Stop-Motion)">Claymation / Stop-Motion (Tekstur Plastisin)</option>
+              <option value="Watercolor Storybook">Watercolor Storybook (Ilustrasi Cat Air Lembut)</option>
+              <option value="Anime Kids Style">Anime Kids Style (Warna Cerah & Ekspresif)</option>
+              <option value="2D Educational Cartoon">2D Educational Cartoon (Bersih & Fokus Belajar)</option>
+              <option value="Miniature 3D World">Miniature 3D World (Efek Tilt-Shift Miniatur)</option>
+              <option value="Realistic 3D Animation">Realistic 3D Animation (Satwa & Alam Nyata)</option>
+              <option value="Paper Cutout Animation">Paper Cutout Animation (Potongan Kertas Berlapis)</option>
+              <option value="Toy Animation">Toy Animation (Dunia Mainan & Balok Kayu)</option>
+              <option value="Pastel Baby Animation">Pastel Baby Animation (Lembut untuk Balita 2–4 th)</option>
+              <option value="Fantasy Cinematic 3D">Fantasy Cinematic 3D (Cahaya Magis & Megah)</option>
+              <option value="3D Food Character">3D Food Character (Buah/Sayur Hidup Lucu)</option>
+              <option value="Indonesian Village Cinematic">Indonesian Village Cinematic (Sawah & Desa Lokal)</option>
+              <option value="Islamic 3D Animation">Islamic 3D Animation (Santun, Masjid & Islami)</option>
+            </optgroup>
+            <optgroup label="🎥 22 Gaya Sinematik & Universal">
+              <option value="Japanese Countryside Food Anime">Japanese Countryside Food Anime (Hangat & Tenang)</option>
+              <option value="Studio Ghibli Warm Watercolor Anime">Studio Ghibli Warm Watercolor Anime</option>
+              <option value="Photorealistic DSLR 85mm f/1.8 (Wajah Alami, natural skin texture)">Photorealistic DSLR 85mm f/1.8 (Wajah Alami)</option>
+              <option value="Cozy Indonesian Village Cinematic">Cozy Indonesian Village Cinematic</option>
+              <option value="3D Pixar-style Warm Educational Animation">3D Pixar-style Warm Educational Animation</option>
+              <option value="Makoto Shinkai Golden Hour Anime">Makoto Shinkai Golden Hour Anime</option>
+              <option value="Hand-Drawn Pastel Illustration Animation">Hand-Drawn Pastel Illustration Animation</option>
+              <option value="Claymation / Stop-Motion Cozy Style">Claymation / Stop-Motion Cozy Style</option>
+              <option value="Vintage 90s Retro Anime Style">Vintage 90s Retro Anime Style</option>
+              <option value="Macro Cinematic Photography">Macro Cinematic Photography</option>
+              <option value="Minimalist Aesthetic Vlog Style">Minimalist Aesthetic Vlog Style</option>
+              <option value="Traditional Japanese Woodblock Print (Ukiyo-e) Motion">Traditional Japanese Ukiyo-e Motion</option>
+              <option value="Rainy Night Cozy Lo-Fi Anime">Rainy Night Cozy Lo-Fi Anime</option>
+              <option value="Hyper-Detailed Unreal Engine 5 Cinematic">Hyper-Detailed Unreal Engine 5 Cinematic</option>
+              <option value="Soft Storybook Oil Painting Animation">Soft Storybook Oil Painting Animation</option>
+              <option value="Cinematic 4K Drone Aerial Documentary">Cinematic 4K Drone Aerial Documentary</option>
+              <option value="Indonesian Vintage 80s 35mm Film Look">Indonesian Vintage 80s 35mm Film Look</option>
+              <option value="Paper Cutout / Origami Layered Animation">Paper Cutout / Origami Layered Animation</option>
+              <option value="Clean Modern Flat Vector Educational Motion">Clean Modern Flat Vector Educational Motion</option>
+              <option value="Cyberpunk Futuristic Neon Cinematic">Cyberpunk Futuristic Neon Cinematic</option>
+              <option value="Dark Moody Folklore Cinematic">Dark Moody Folklore Cinematic</option>
+              <option value="Warm Candlelight Medieval / Fantasy Painting">Warm Candlelight Fantasy Painting</option>
+            </optgroup>
+            <optgroup label="✨ 9 Gaya Tambahan">
+              <option value="Stop-Motion Wool Felt Animation">Stop-Motion Wool Felt (Wol & Kain Felt)</option>
+              <option value="Low-Poly 3D Game Art">Low-Poly 3D Game Art (Bentuk Geometris Ceria)</option>
+              <option value="Pixel Art 16-bit Retro">Pixel Art 16-bit Retro (Gaya Game Klasik)</option>
+              <option value="Comic Book Pop Art Motion">Comic Book Pop Art (Garis Tebal & Titik Halftone)</option>
+              <option value="Sumi-e Ink Wash Animation">Sumi-e Ink Wash (Tinta Air Tradisional)</option>
+              <option value="Batik Art Motion Graphics">Batik Art Motion Graphics (Motif Batik Bergerak)</option>
+              <option value="Neon Synthwave Music Video">Neon Synthwave (Malam Neon Retro)</option>
+              <option value="Vintage Film Super 8 Home Movie">Vintage Super 8 Home Movie (Film Lawas Hangat)</option>
+              <option value="Crayon & Doodle Sketch Animation">Crayon & Doodle Sketch (Coretan Krayon Anak)</option>
+            </optgroup>
+          </select>
+          <input id="manualStyleInput" type="text" placeholder="Contoh: Analog Horror Malam, pastel neon glow, soft rain reflection..." class="hidden w-full bg-slate-950 border border-amber-500/60 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
+        </div>
+
+        <!-- Audio, Monolog Panjang & Toggles -->
+        <div class="pt-3 border-t border-slate-800 space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">2. Mode Audio, Panjang Monolog & Keamanan</h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Mode Audio</label>
+              <select id="audioMode" onchange="onAudioModeChange()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-400">
+                <option value="asmr">🔇 Tanpa Dialog (ASMR / SFX)</option>
+                <option value="monolog">🎙️ Monolog / Narasi (1 Orang)</option>
+                <option value="dialog">💬 Dialog (2–4 Orang)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Panjang Monolog</label>
+              <select id="monologLength" onchange="handleGenerate()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-400">
+                <option value="short">Singkat (1 kalimat, ±4–6 detik)</option>
+                <option value="medium" selected>Sedang (2 kalimat, ±6–8 detik) — Rekomendasi</option>
+                <option value="long">Panjang (3 kalimat, perlu klip lebih panjang)</option>
+                <option value="extended">Penuh (semua kalimat, bisa melebihi klip)</option>
+              </select>
+              <p id="monologHint" class="text-[10px] text-emerald-300 mt-1"></p>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Nada Suara / Emosi</label>
+              <select id="voiceTone" onchange="handleGenerate()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-400">
+                <option value="hangat, tenang, dan menenangkan">Hangat & Tenang</option>
+                <option value="ceria, antusias, dan bersemangat">Ceria & Antusias</option>
+                <option value="santai, akrab, dan bersahabat">Santai & Akrab</option>
+                <option value="lembut, berbisik pelan (ASMR voice)">Lembut / Whisper ASMR</option>
+                <option value="lucu, ringan, dan mengundang senyum">Lucu & Ringan</option>
+                <option value="tegas, dramatis, dan penuh wibawa">Dramatis & Epik</option>
+                <option value="pelan, tegang, berbisik mencekam penuh misteri">Mencekam / Horor Pelan</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="speakerSettings" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+            <div>
+              <label class="block text-[11px] font-medium text-emerald-300 mb-1">Pembicara 1</label>
+              <select id="speaker1" onchange="handleGenerate()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-emerald-400">
+                <option value="Anak Kecil Laki-laki (PAUD, 4–6 tahun), suara polos dan menggemaskan">Anak Kecil / PAUD Laki-laki (4–6 th)</option>
+                <option value="Anak Kecil Perempuan (PAUD, 4–6 tahun), suara polos dan ceria">Anak Kecil / PAUD Perempuan (4–6 th)</option>
+                <option value="Anak SD Laki-laki (7–12 tahun), suara aktif dan ingin tahu">Anak SD Laki-laki (7–12 th)</option>
+                <option value="Anak SD Perempuan (7–12 tahun), suara ceria dan lembut">Anak SD Perempuan (7–12 th)</option>
+                <option value="Remaja Laki-laki (13–17 tahun), suara santai dan bersahabat">Remaja Laki-laki (13–17 th)</option>
+                <option value="Remaja Perempuan (13–17 tahun), suara manis dan ekspresif">Remaja Perempuan (13–17 th)</option>
+                <option value="Dewasa Muda Perempuan (20–30 tahun), suara hangat dan jernih" selected>Dewasa Muda Perempuan (20–30 th)</option>
+                <option value="Dewasa Muda Laki-laki (20–30 tahun), suara ramah dan mantap">Dewasa Muda Laki-laki (20–30 th)</option>
+                <option value="Dewasa Perempuan (31–45 tahun), suara keibuan dan tenang">Dewasa Perempuan (31–45 th)</option>
+                <option value="Dewasa Laki-laki (31–45 tahun), suara kebapakan dan hangat">Dewasa Laki-laki (31–45 th)</option>
+                <option value="Orang Tua / Ibu Paruh Baya (46–60 tahun), suara lembut dan bijak">Ibu Paruh Baya (46–60 th)</option>
+                <option value="Orang Tua / Bapak Paruh Baya (46–60 tahun), suara berat dan menenangkan">Bapak Paruh Baya (46–60 th)</option>
+                <option value="Nenek / Lansia Perempuan (65+ tahun), suara lembut, pelan, penuh kasih sayang">Nenek / Lansia (65+ th)</option>
+                <option value="Kakek / Lansia Laki-laki (65+ tahun), suara hangat, pelan, dan bijaksana">Kakek / Lansia (65+ th)</option>
+              </select>
+            </div>
+            <div id="speaker2Wrap" class="hidden">
+              <label class="block text-[11px] font-medium text-sky-300 mb-1">Pembicara 2</label>
+              <select id="speaker2" onchange="handleGenerate()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-sky-400">
+                <option value="Anak Kecil Laki-laki (PAUD, 4–6 tahun), suara polos dan menggemaskan">Anak Kecil / PAUD Laki-laki (4–6 th)</option>
+                <option value="Anak Kecil Perempuan (PAUD, 4–6 tahun), suara polos dan ceria">Anak Kecil / PAUD Perempuan (4–6 th)</option>
+                <option value="Anak SD Laki-laki (7–12 tahun), suara aktif dan ingin tahu">Anak SD Laki-laki (7–12 th)</option>
+                <option value="Anak SD Perempuan (7–12 tahun), suara ceria dan lembut" selected>Anak SD Perempuan (7–12 th)</option>
+                <option value="Remaja Laki-laki (13–17 tahun), suara santai dan bersahabat">Remaja Laki-laki (13–17 th)</option>
+                <option value="Remaja Perempuan (13–17 tahun), suara manis dan ekspresif">Remaja Perempuan (13–17 th)</option>
+                <option value="Dewasa Muda Perempuan (20–30 tahun), suara hangat dan jernih">Dewasa Muda Perempuan (20–30 th)</option>
+                <option value="Dewasa Muda Laki-laki (20–30 tahun), suara ramah dan mantap">Dewasa Muda Laki-laki (20–30 th)</option>
+                <option value="Dewasa Perempuan (31–45 tahun), suara keibuan dan tenang">Dewasa Perempuan (31–45 th)</option>
+                <option value="Dewasa Laki-laki (31–45 tahun), suara kebapakan dan hangat">Dewasa Laki-laki (31–45 th)</option>
+                <option value="Orang Tua / Ibu Paruh Baya (46–60 tahun), suara lembut dan bijak">Ibu Paruh Baya (46–60 th)</option>
+                <option value="Orang Tua / Bapak Paruh Baya (46–60 tahun), suara berat dan menenangkan">Bapak Paruh Baya (46–60 th)</option>
+                <option value="Nenek / Lansia Perempuan (65+ tahun), suara lembut, pelan, penuh kasih sayang">Nenek / Lansia (65+ th)</option>
+                <option value="Kakek / Lansia Laki-laki (65+ tahun), suara hangat, pelan, dan bijaksana">Kakek / Lansia (65+ th)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Jumlah pembicara dialog (2–4 orang) -->
+          <div id="dialogMoreWrap" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 bg-sky-500/5 border border-sky-500/30 rounded-xl p-3">
+            <div>
+              <label class="block text-[11px] font-medium text-sky-300 mb-1">Jumlah Pembicara</label>
+              <select id="dialogCountSelect" onchange="handleGenerate()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-sky-400">
+                <option value="2" selected>2 Orang</option>
+                <option value="3">3 Orang</option>
+                <option value="4">4 Orang</option>
+              </select>
+            </div>
+            <div id="speaker3Wrap" class="hidden">
+              <label class="block text-[11px] font-medium text-violet-300 mb-1">Pembicara 3</label>
+              <select id="speaker3" onchange="handleGenerate()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-violet-400"></select>
+            </div>
+            <div id="speaker4Wrap" class="hidden">
+              <label class="block text-[11px] font-medium text-pink-300 mb-1">Pembicara 4</label>
+              <select id="speaker4" onchange="handleGenerate()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-pink-400"></select>
+            </div>
+          </div>
+
+          <!-- Toggles Lengkap -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-amber-500/5 border border-amber-500/20 rounded-xl p-3">
+            <label class="flex items-center gap-2 text-[11px] font-medium text-amber-200 cursor-pointer">
+              <input id="lockFaceToggle" type="checkbox" checked onchange="handleGenerate()" class="accent-amber-400 rounded" />
+              🔒 Face & Prop Lock
+            </label>
+            <label class="flex items-center gap-2 text-[11px] font-medium text-emerald-200 cursor-pointer">
+              <input id="lockVoiceToggle" type="checkbox" checked onchange="handleGenerate()" class="accent-emerald-400 rounded" />
+              🎙️ Voice Lock Konsisten
+            </label>
+            <label class="flex items-center gap-2 text-[11px] font-medium text-sky-200 cursor-pointer">
+              <input id="kidsNegToggle" type="checkbox" checked onchange="handleGenerate()" class="accent-sky-400 rounded" />
+              🛡️ Negative Ramah Anak (Auto-off Horor)
+            </label>
+            <label class="flex items-center gap-2 text-[11px] font-medium text-purple-200 cursor-pointer">
+              <input id="includeCharSheetToggle" type="checkbox" checked onchange="handleGenerate()" class="accent-purple-400 rounded" />
+              🧑‍🎨 Character Sheet 5 Sudut
+            </label>
+            <label class="flex items-center gap-2 text-[11px] font-medium text-cyan-200 cursor-pointer">
+              <input id="bilingualToggle" type="checkbox" onchange="handleGenerate()" class="accent-cyan-400 rounded" />
+              🌐 Mode Bilingual (ID + EN)
+            </label>
+            <label class="flex items-center gap-2 text-[11px] font-medium text-pink-200 cursor-pointer">
+              <input id="includeMetaToggle" type="checkbox" checked onchange="handleGenerate()" class="accent-pink-400 rounded" />
+              📺 Paket YouTube & Thumb
+            </label>
+            <label class="flex items-center gap-2 text-[11px] font-medium text-rose-200 cursor-pointer sm:col-span-2">
+              <input id="realismToggle" type="checkbox" checked onchange="handleGenerate()" class="accent-rose-400 rounded" />
+              🎥 Realisme Optik, Micro-Physics & Last-Frame Handoff (Veo 3 / Flow)
+            </label>
+            <label class="flex items-center gap-2 text-[11px] font-medium text-lime-200 cursor-pointer sm:col-span-2">
+              <input id="autoSyncSceneToggle" type="checkbox" checked onchange="handleGenerate()" class="accent-lime-400 rounded" />
+              🔄 Auto-Sync Scene ke Dialog/Narasi (Durasi Otomatis + Lip-Sync & Blocking Visual)
+            </label>
+          </div>
+        </div>
+
+        <!-- Jumlah Scene, Rasio, Durasi, Bahasa -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+          <div>
+            <label class="block text-xs text-amber-300 font-semibold mb-1">Jumlah Scene</label>
+            <select id="sceneCountSelect" onchange="onSceneCountChange()" class="w-full bg-slate-950 border border-amber-500/50 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-400">
+              <option value="1">1 Scene</option>
+              <option value="2">2 Scene</option>
+              <option value="3">3 Scene</option>
+              <option value="4">4 Scene</option>
+              <option value="5">5 Scene</option>
+              <option value="6" selected>6 Scene</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Rasio Aspek</label>
+            <select id="aspectSelect" onchange="handleGenerate()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-400">
+              <option value="9:16">9:16 (Vertikal)</option>
+              <option value="16:9">16:9 (Widescreen)</option>
+              <option value="1:1">1:1 (Square)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Durasi / Scene</label>
+            <select id="durationSelect" onchange="handleGenerate()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-400">
+              <option value="4">4 Detik</option>
+              <option value="6">6 Detik</option>
+              <option value="8" selected>8 Detik (Rekomendasi)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Bahasa</label>
+            <select id="langSelect" onchange="handleGenerate()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-400">
+              <option value="id">Indonesia</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Gaya Penulisan Prompt -->
+        <div class="pt-2">
+          <label class="block text-xs text-slate-400 mb-1">Gaya Penulisan Prompt (6 Pilihan — Gaya Sutradara)</label>
+          <select id="promptStyleSelect" onchange="handleGenerate()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-amber-400">
+            <option value="cinematic">✨ Sinematik & Mengalir (Rekomendasi Veo 3 — puitis, organik & berjiwa)</option>
+            <option value="edu_story">📚 Edukasi & Storytelling Jelas (Runtut, ramah anak, fokus konsep visual)</option>
+            <option value="asmr_sensory">🎧 Hyper-Sensory ASMR & Foley (Fokus tekstur makro, uap, dan suara renyah)</option>
+            <option value="documentary">📷 Dokumenter & Fotorealistik (DSLR 85mm f/1.8, pencahayaan nyata alami)</option>
+            <option value="epic_action">🔥 Aksi Dinamis & Epik (Pergerakan kamera aktif untuk petualangan & silat)</option>
+            <option value="storyboard">📋 Storyboard Terstruktur (Rapi per bagian untuk panduan produksi)</option>
+          </select>
+        </div>
+
+        <!-- API Key Gemini -->
+        <div class="pt-3 border-t border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs text-slate-400">Gemini API Key (Opsional — untuk auto-draft tema manual dengan AI)</label>
+            <button onclick="saveApiKey()" class="text-[11px] text-emerald-400 hover:underline">Simpan Key</button>
+          </div>
+          <input id="apiKey" type="password" placeholder="AIza... (disimpan lokal di browser Anda)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-amber-400" />
+        </div>
+      </section>
+
+      <!-- Card 3: Library Karakter Kustom & Image-to-Video -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-purple-400">3. Library Karakter & Mode Image-to-Video</h2>
+          <span class="text-[10px] text-slate-400">Tersimpan otomatis di browser</span>
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-purple-300">🧑‍🎨 Karakter Kustom (Multi-Character Lock)</span>
+            <button onclick="toggleCharForm()" class="text-[11px] font-semibold text-emerald-400 hover:underline">+ Tambah Karakter</button>
+          </div>
+          <div id="charForm" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <input id="cName" type="text" placeholder="Nama (cth: Pak Somad / Raka)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-purple-400" />
+            <input id="cAge" type="text" placeholder="Usia & peran (cth: 35 thn, guru ramah)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-purple-400" />
+            <input id="cDesc" type="text" placeholder="Ciri wajah, rambut & pakaian lengkap..." class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-purple-400" />
+            <div class="sm:col-span-2 flex gap-2">
+              <button onclick="saveCustomChar()" class="flex-1 py-1.5 rounded-lg bg-purple-500 hover:bg-purple-400 text-white text-xs font-bold transition">Simpan ke Library</button>
+              <button onclick="toggleCharForm()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">Batal</button>
+            </div>
+          </div>
+          <div id="charLibraryList" class="flex flex-wrap gap-1.5 text-[11px] text-slate-500 italic">Belum ada karakter tersimpan.</div>
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
+          <label class="flex items-center gap-2 text-[11px] font-bold text-sky-300 cursor-pointer">
+            <input id="i2vToggle" type="checkbox" onchange="toggleI2V()" class="accent-sky-400 rounded" />
+            🖼️ Aktifkan Mode Image-to-Video (Reference Frame / Last-Frame)
+          </label>
+          <div id="i2vWrap" class="hidden space-y-2 pt-1">
+            <input id="i2vRefDesc" type="text" oninput="handleGenerate()" placeholder="Deskripsi gambar referensi awal (cth: kotak makan aluminium bertali merah di meja)..." class="w-full bg-slate-900 border border-sky-500/40 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-sky-400" />
+            <select id="i2vMotion" onchange="handleGenerate()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-sky-400">
+              <option value="subtle breathing, gentle blinking, slow camera push-in">Gerak Halus (Napas lembut, kedipan mata, push-in pelan)</option>
+              <option value="smooth lateral pan revealing the surrounding environment">Pan Kamera Halus (Mengungkap lingkungan sekitar)</option>
+              <option value="natural walking forward with swaying hair and clothes">Karakter Melangkah Maju Alami</option>
+              <option value="expressive hand gesture and warm smiling reaction">Gestur Tangan Ekspresif & Senyum Hangat</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Manual Editor Panel -->
+      <section id="manualEditor" class="hidden space-y-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">3. Detail & Character Lock (Manual)</h2>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Suasana / Mood</label>
+            <input id="mMood" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Character & Object Lock</label>
+            <textarea id="mLock" rows="2" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-400"></textarea>
+          </div>
+        </div>
+        <div id="manualScenesContainer" class="space-y-4"></div>
+      </section>
+
+      <button id="generateBtn" onclick="handleGenerate()" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition">
+        ✨ Generate Master Prompt & Storyboard Lengkap
+      </button>
+    </div>
+
+    <!-- Panel Kanan: Output, Tab Views & Riwayat -->
+    <div class="lg:col-span-6 space-y-5 flex flex-col">
+      <section id="outputSection" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex-1 flex flex-col shadow-xl">
+        <div id="rightToolbar" class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex flex-wrap gap-1.5">
+            <button id="viewCardsBtn" onclick="switchOutputTab('cards')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-amber-500 text-slate-950">🃏 Kartu</button>
+            <button id="viewAllBtn" onclick="switchOutputTab('all')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-slate-800 text-slate-300 hover:text-white">📄 Teks</button>
+            <button id="viewCharBtn" onclick="switchOutputTab('char')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-slate-800 text-slate-300 hover:text-white">Character Sheet</button>
+            <button id="viewMetaBtn" onclick="switchOutputTab('meta')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-slate-800 text-slate-300 hover:text-white">YouTube & Thumb</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="copyMaster()" class="px-2.5 py-1.5 text-[11px] font-bold rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 transition">📋 Master</button>
+            <button onclick="copyAll()" class="px-2.5 py-1.5 text-[11px] font-bold rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">📋 Copy Tab</button>
+            <button onclick="copyAndOpen('https://labs.google/fx/tools/flow', 'Google Flow')" class="px-2.5 py-1.5 text-[11px] font-bold rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 transition">🚀 Flow</button>
+            <button onclick="translateToEnglish()" class="px-2.5 py-1.5 text-[11px] font-bold rounded-xl bg-rose-500 hover:bg-rose-400 text-white transition">🌐 English (AI)</button>
+            <button onclick="copyAndOpen('https://gemini.google.com', 'Gemini')" class="px-2.5 py-1.5 text-[11px] font-bold rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white transition">✨ Gemini</button>
+          </div>
+        </div>
+
+        <div id="durationBadge" class="mb-2 flex items-center justify-between text-[11px] text-slate-400">
+          <span id="totalDurLabel">Total Durasi: 48 detik (6 scene × 8d)</span>
+          <span id="activeCharBadge" class="text-purple-300"></span>
+        </div>
+        <div id="warnBox" class="mb-2 text-[11px] text-amber-200 space-y-1"></div>
+        <div id="cardPreview" class="custom-scroll space-y-3 flex-1 min-h-[450px] max-h-[600px] overflow-y-auto pr-1"></div>
+        <textarea id="output" readonly class="hidden w-full flex-1 min-h-[450px] bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs sm:text-sm leading-relaxed text-slate-200 font-mono focus:outline-none"></textarea>
+
+        <div id="sceneCopyButtonsWrap" class="mt-4 pt-4 border-t border-slate-800">
+          <p class="text-[11px] text-slate-400 mb-2 font-medium">Copy Cepat Per Scene (klik <strong>+ Master</strong> jika render terpisah di Veo 3):</p>
+          <div id="sceneCopyButtons" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <div id="flowTip" class="mt-4 p-3 rounded-xl bg-sky-500/10 border border-sky-500/30 text-[11px] text-sky-200 leading-relaxed">
+          <strong>Alur Konsisten Google Flow / Veo 3:</strong> Buat dulu gambar referensi 5 sudut dari tab <em>Character Sheet</em>, tempel <em>Master Prompt</em> sebagai patokan proyek, lalu generate <em>Scene 1, 2, 3...</em> berurutan menggunakan <em>Last-Frame Handoff</em> agar wajah, properti, cahaya, dan suara tetap identik.
+        </div>
+      </section>
+
+      <!-- Riwayat -->
+      <section id="historySection" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Riwayat Generate Terakhir (Maks. 8)</h3>
+          <button onclick="clearHistory()" class="text-[11px] text-rose-400 hover:underline">Hapus</button>
+        </div>
+        <div id="historyList" class="space-y-1 text-xs text-slate-500 italic">Belum ada riwayat.</div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800 bg-slate-900/70 py-4 text-center space-y-1">
+    <p class="text-xs font-bold tracking-widest text-amber-400 uppercase">DEVELOPED BY KARYA ANAK BANGSA • v6.4 FULL PRODUCTION SUITE</p>
+    <p class="text-[11px] text-slate-400">Rahmat Gufron Tsani, S.Pd., MCE.</p>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast fixed bottom-6 right-6 bg-emerald-500 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow-xl opacity-0 pointer-events-none translate-y-2 z-50">Berhasil disalin!</div>
+
+  <script>
+    const KIDS_NEGATIVE_PROMPT = "violence, blood, scary faces, horror lighting, dark depressing mood, distorted hands, extra fingers, flickering clothes, inconsistent face, blurry textures, watermark, on-screen gibberish text, fast shaky camera";
+    const HORROR_NEGATIVE_PROMPT = "cartoonish slapstick, bright neon rainbow, cheap jumpscare flash, distorted extra limbs, flickering face identity, blurry text artifacts, watermark";
+
+    const KIDS_SERIES = [
+      { id: "bimo", name: "Petualangan Bimo", desc: "Petualangan & Persahabatan (5–10 thn)", style: "Premium 3D Family Animation", audio: "monolog", tone: "ceria, antusias, dan bersemangat", theme: "k_adv_1", spk1: "Anak SD Laki-laki (7–12 tahun), suara aktif dan ingin tahu", lock: "Bimo, anak laki-laki Indonesia usia 8 tahun berambut hitam rapi sedikit ikal, mata bulat ceria, memakai kaus oranye, celana pendek biru navy, sepatu kets merah, dan ransel petualangan hijau kecil" },
+      { id: "kiki", name: "Dunia Kiki", desc: "Huruf, Angka & Warna (2–5 thn)", style: "3D Chibi Cartoon", audio: "monolog", tone: "ceria, antusias, dan bersemangat", theme: "k_edu_1", spk1: "Anak Kecil Perempuan (PAUD, 4–6 tahun), suara polos dan ceria", lock: "Kiki, balita perempuan chibi menggemaskan usia 4 tahun berambut kuncir dua pita kuning, mengenakan overall pastel tosca dan kaus putih cerah" },
+      { id: "rafi", name: "Si Pintar Rafi", desc: "Edukasi Sains (6–10 thn)", style: "Realistic 3D Animation", audio: "monolog", tone: "ceria, antusias, dan bersemangat", theme: "k_edu_15", spk1: "Anak SD Laki-laki (7–12 tahun), suara aktif dan ingin tahu", lock: "Rafi, anak laki-laki usia 9 tahun berkacamata bundar kecil, rambut pendek rapi, memakai jas lab mini putih di atas kaus biru muda" },
+      { id: "kucing", name: "Keluarga Kucing", desc: "Komedi & Cerita Moral (3–9 thn)", style: "3D Chibi Cartoon", audio: "dialog", tone: "lucu, ringan, dan mengundang senyum", theme: "k_ani_3", spk1: "Anak SD Laki-laki (7–12 tahun), suara aktif dan ingin tahu", spk2: "Dewasa Muda Perempuan (20–30 tahun), suara hangat dan jernih", lock: "Oren, kucing kampung oranye gendut lucu bermata besar ekspresif memakai celemek mini hijau, bersama Ibu Kucing putih-abu lembut memakai pita merah muda" },
+      { id: "santri", name: "Santri Cilik", desc: "Cerita Islami & Akhlak (4–9 thn)", style: "Islamic 3D Animation", audio: "dialog", tone: "hangat, tenang, dan menenangkan", theme: "k_isl_1", spk1: "Anak SD Laki-laki (7–12 tahun), suara aktif dan ingin tahu", spk2: "Kakek / Lansia Laki-laki (65+ tahun), suara hangat, pelan, dan bijaksana", lock: "Ali, anak muslim Indonesia usia 8 tahun memakai peci hitam rapi, baju koko putih krem bersih, sarung hijau lembut; ditemani Ustaz bijak berwajah teduh" },
+      { id: "alam", name: "Sahabat Alam", desc: "Lingkungan & Hewan (5–10 thn)", style: "Realistic 3D Animation", audio: "monolog", tone: "hangat, tenang, dan menenangkan", theme: "k_ani_13", spk1: "Anak SD Perempuan (7–12 tahun), suara ceria dan lembut", lock: "Naya, anak perempuan usia 9 tahun bertopi rimba krem, kemeja lengan gulung hijau zaitun, celana kargo cokelat, membawa buku sketsa alam" },
+      { id: "nusantara", name: "Cerita Nusantara", desc: "Dongeng & Budaya Indonesia (6–10 thn)", style: "Indonesian Village Cinematic", audio: "monolog", tone: "hangat, tenang, dan menenangkan", theme: "k_mor_15", spk1: "Nenek / Lansia Perempuan (65+ tahun), suara lembut, pelan, penuh kasih sayang", lock: "Suasana desa Nusantara klasik dengan rumah kayu tradisional, sawah hijau berembun, tokoh anak-anak desa berpakaian tenun/batik sederhana" },
+      { id: "english", name: "Little English World", desc: "Belajar Bahasa Inggris (4–9 thn)", style: "2D Educational Cartoon", audio: "dialog", tone: "ceria, antusias, dan bersemangat", theme: "k_edu_7", spk1: "Dewasa Muda Perempuan (20–30 tahun), suara hangat dan jernih", spk2: "Anak SD Perempuan (7–12 tahun), suara ceria dan lembut", lock: "Miss Hana guru ramah berblazer pastel dan kacamata tipis, bersama dua murid cilik ceria di ruang kelas penuh warna lembut" }
+    ];
+
+    const HORROR_PRESETS = [
+      { id: "kotak_makan", name: "🍱 Kotak Makan Terakhir", desc: "Horor psikologis & misteri rumah jam 02.00", theme: "horor_kotak_makan", style: "Gothic Candlelight Mystery (deep shadows, cold teal-amber contrast)" },
+      { id: "rumah_tua", name: "🏚️ Rumah Tua Desa", desc: "Found footage senter & lorong gelap", theme: "horor_rumah_tua", style: "Found Footage Analog Horror 35mm (VHS scanlines, flashlight beams, tension)" },
+      { id: "kebun_bambu", name: "🎋 Bisikan Kebun Bambu", desc: "Folklore Nusantara kabut subuh", theme: "horor_kebun_bambu", style: "Cinematic Indonesian Folklore Horror (35mm grain, eerie mist, chiaroscuro)" }
+    ];
+
+    function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    function copyTextSafe(text, successMsg) {
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      else fallbackCopy(text, successMsg);
+    }
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); showToast(successMsg); } catch (e) { showToast("Gagal menyalin."); }
+      document.body.removeChild(ta);
+    }
+    function formatLockNatural(raw, lang) {
+      const cleaned = String(raw || "").trim().replace(/\s+/g, " ");
+      if (!cleaned) return "";
+      const parts = cleaned.split(",").map(p => p.trim()).filter(Boolean);
+      if (parts.length <= 1) return cleaned;
+      if (parts.length === 2) return lang === "en" ? `${parts[0]} and ${parts[1]}` : `${parts[0]} dan ${parts[1]}`;
+      const last = parts.pop();
+      return lang === "en" ? `${parts.join(", ")}, and ${last}` : `${parts.join(", ")}, serta ${last}`;
+    }
+    function isHorrorContext(cat, style) {
+      const s = String(style || "").toLowerCase();
+      return cat === "horror" || s.includes("horror") || s.includes("gothic") || s.includes("dark moody");
+    }
+    function estimateSpeechSeconds(text) {
+      const words = String(text || "").trim().split(/\s+/).filter(Boolean).length;
+      return Math.max(4, Math.round(words / 2.3));
+    }
+    function estimateSpeechSecondsByTone(text, tone) {
+      const spoken = String(text || "").replace(/^[^\n:"]{1,40}:\s*/gm, "");
+      const words = spoken.trim().split(/\s+/).filter(Boolean).length;
+      if (!words) return 6;
+      const isSlow = /pelan|bisik|mencekam|horor|tenang|lembut/i.test(String(tone || ""));
+      const wps = isSlow ? 1.9 : 2.3;
+      return Math.max(6, Math.ceil(words / wps) + 1);
+    }
+    function suggestSceneDuration(estSec) {
+      const options = [4, 6, 8];
+      return options.find(d => d >= estSec) || 8;
+    }
+    function syncActionToDialogue(baseAction, dialogue, audioMode, lang) {
+      if (audioMode === "asmr" || !dialogue) return baseAction;
+      const d = dialogue.toLowerCase();
+      const cues = [];
+
+      if (/buka|tutup|kait|tali|kotak/.test(d)) cues.push(lang === "en" ? "close hand-interaction timed to the spoken line" : "gerak tangan membuka/menyentuh objek tepat saat kalimat diucapkan");
+      if (/cermin|pantul|bayangan|tirai/.test(d)) cues.push(lang === "en" ? "slow eye shift toward the reflection" : "pandangan mata melirik pelan ke arah pantulan/bayangan");
+      if (/bisik|napas|diam|suara|ketuk|sendok/.test(d)) cues.push(lang === "en" ? "subtle breathing hold and attentive listening tilt" : "jeda napas tertahan dan kepala sedikit miring mendengar");
+      if (/senter|lampu|cahaya|berkedip/.test(d)) cues.push(lang === "en" ? "hand adjusting the light beam smoothly" : "tangan mengarahkan sorot cahaya mengikuti fokus pandangan");
+      if (/senyum|syukur|doa|hebat|enak|lezat/.test(d)) cues.push(lang === "en" ? "warm authentic smile and relaxed shoulders" : "senyum tulus alami dan bahu rileks saat mengucapkan akhir kalimat");
+
+      const lipSync = audioMode === "dialog"
+        ? (lang === "en" ? "natural turn-taking lip-sync between both speakers." : "lip-sync bergantian yang natural antar pembicara.")
+        : (lang === "en" ? "natural lip-sync and micro-expression pauses matching narration." : "lip-sync natural dengan jeda ekspresi mikro mengikuti ritme narasi.");
+
+      return cues.length
+        ? `${baseAction} [Auto-Sync Visual: ${cues.join("; ")}; ${lipSync}]`
+        : `${baseAction} [Auto-Sync Visual: ${lipSync}]`;
+    }
+    function updateManualDurHint(idx) {
+      const el = document.getElementById(`msDialog${idx}`);
+      const hint = document.getElementById(`msDurHint${idx}`);
+      if (!el || !hint) return;
+      const est = estimateSpeechSecondsByTone(el.value, document.getElementById("voiceTone").value);
+      hint.textContent = `~${est}d → saran ${suggestSceneDuration(est)}d`;
+    }
+
+    const OPTICS_NOTES = [
+      "35mm lens, shallow DOF, subtle film grain, natural hand tremor",
+      "50mm eye-level, organic lens breathing, realistic specular highlights",
+      "85mm tight rack-focus, soft halation on practical light, micro-sweat/dust",
+      "24mm wide-to-medium dolly, volumetric mist, grounded contact shadows",
+      "Over-the-shoulder 40mm, tactile fabric folds, ambient sound bleed",
+      "Lingering 35mm pullback, slow fade to practical key light"
+    ];
+
+    function getStoryBeat(idx, total, lang, horror) {
+      if (horror) {
+        if (total === 1) return lang === "en" ? { name: "Single Dread Beat", pacing: "slow creeping tension", light: "cold flashlight beam cutting mist" } : { name: "Satu Adegan Mencekam", pacing: "tegangan merayap lambat", light: "sorot senter dingin menembus kabut" };
+        if (idx === 0) return lang === "en" ? { name: "Eerie Threshold", pacing: "quiet uneasy opening", light: "faint moonlight through cracked shutters" } : { name: "Ambang Misteri", pacing: "pembuka hening penuh firasat", light: "cahaya bulan tipis menembus celah kayu" };
+        if (idx === total - 1) return lang === "en" ? { name: "Lingering Aftermath", pacing: "hollow breath before fade", light: "dim ember glow fading into darkness" } : { name: "Gema Penutup", pacing: "tarikan napas kosong yang membekas", light: "sisa cahaya redup tenggelam dalam gelap" };
+        return lang === "en" ? { name: "Escalating Dread", pacing: "measured footsteps & revelation", light: "flickering candle rim light on tense eyes" } : { name: "Eskalasi Mencekam", pacing: "langkah terukur menuju pengungkapan", light: "kelipan cahaya menyorot mata yang terpaku" };
+      }
+      const pos = total <= 1 ? 0 : idx / (total - 1);
+      if (total === 1) return lang === "en" ? { name: "Complete Mini-Story", pacing: "calm, vivid, and self-contained", light: "golden directional key light" } : { name: "Mini-Cerita Utuh", pacing: "mengalir utuh dan memikat", light: "cahaya utama keemasan lembut" };
+      if (idx === 0) return lang === "en" ? { name: "Opening Hook", pacing: "bright inviting opening", light: "soft atmospheric establishing light" } : { name: "Hook Pembuka", pacing: "pembuka hangat memancing rasa ingin tahu", light: "cahaya pembuka atmosferik yang hangat" };
+      if (idx === total - 1) return lang === "en" ? { name: "Resolution", pacing: "gentle decelerating rhythm", light: "rich mellow closing glow" } : { name: "Resolusi & Pesan Positif", pacing: "tempo melambat ceria meninggalkan kesan hangat", light: "pendaran cahaya penutup yang teduh" };
+      if (pos < 0.45) return lang === "en" ? { name: "Rising Rhythm", pacing: "steady forward momentum", light: "crisp side light revealing textures" } : { name: "Membangun Ritme", pacing: "ritme mengalir maju", light: "cahaya samping lembut" };
+      if (pos <= 0.72) return lang === "en" ? { name: "Core Peak", pacing: "heightened focused intensity", light: "dynamic warm-cool contrast" } : { name: "Puncak Visual / Inti", pacing: "energi memuncak dengan timing pas", light: "kontras cahaya hidup" };
+      return lang === "en" ? { name: "Warm Unwind", pacing: "breathing space savoring outcome", light: "soft diffused golden glow" } : { name: "Transisi Teduh", pacing: "jeda lega menikmati hasil", light: "cahaya keemasan merata" };
+    }
+
+    const GENRE_CAMERA = {
+      horror: { id: ["Slow creeping POV push-in menembus kabut tipis", "Handheld breathing close-up mengikuti sorot senter", "Dutch-angle medium shot dari balik kusen pintu", "Rack focus lambat dari bayangan buram ke wajah tegang", "Over-the-shoulder shot mengarah ke lorong gelap", "Lingering static wide shot saat lampu padam"], en: ["Slow creeping POV push-in through fog", "Handheld breathing close-up following flashlight", "Dutch-angle medium shot past doorframe", "Slow rack focus from shadow to tense eyes", "Over-the-shoulder down dark corridor", "Lingering static wide shot as light dies"] },
+      food: { id: ["Lensa 50mm slow push-in membuka ruang dapur", "Tangkapan makro close-up 85mm menyorot tekstur", "Tracking shot rendah sejajar meja kayu", "Rack focus halus dari uap ke permukaan berkilau", "Framing intim setinggi bahu", "Wide-medium shot tenang menutup meja hangat"], en: ["Gentle 50mm slow push-in", "Intimate 85mm macro close-up", "Low smooth tracking shot", "Subtle rack focus on steam", "Warm shoulder-height framing", "Peaceful wide-medium pullback"] },
+      edu: { id: ["Wide-medium shot cerah", "Dolly-in mulus mendekati detail kunci", "Orbit kamera pelan", "Close-up bersih terarah", "Medium shot ramah", "Pull-back tenang"], en: ["Bright wide-medium frame", "Smooth dolly-in", "Gentle arc orbit", "Clear close-up", "Approachable medium shot", "Calm pullback"] },
+      adv: { id: ["Sweeping wide shot rendah", "Steadicam tracking mengikuti langkah", "Tilt-up perlahan menyingkap lanskap", "Kamera dinamis halus", "Heroic medium-wide angle", "Pullback lembut"], en: ["Sweeping low wide shot", "Fluid steadicam track", "Slow tilt-up", "Controlled handheld motion", "Heroic medium-wide frame", "Graceful pullback"] },
+      story_action: { id: ["Low-angle establishing shot hening", "Kamera geser lateral cepat", "Tracking dinamis setengah lingkaran", "Close-up cepat ke wide-angle", "Framing seimbang", "Wide pullback menenangkan"], en: ["Quiet low-angle frame", "Crisp lateral slide", "Sweeping half-orbit track", "Tight detail to wide frame", "Grounded hold", "Serene pullback"] },
+      story_comedy: { id: ["Two-shot natural setinggi mata", "Pan halus mengikuti reaksi", "Over-the-shoulder shot", "Medium close-up tahan sejenak", "Shot-reverse-shot ritmis", "Wide shot santai"], en: ["Natural eye-level two-shot", "Snappy subtle pan", "Over-the-shoulder framing", "Brief comic beat hold", "Lively shot-reverse-shot", "Relaxed wide shot"] },
+      story_calm: { id: ["Establishing shot puitis", "Handheld lembut mendekat", "Framing berlapis", "Close-up penuh empati", "Medium wide seimbang", "Static wide shot tenang"], en: ["Poetic establishing frame", "Gentle handheld drift", "Layered framing", "Empathetic close-up", "Balanced medium-wide", "Quiet lingering wide shot"] },
+      tech: { id: ["Wide-medium modern bersih", "Slider horizontal mulus", "Rack focus presisi", "Over-the-shoulder intim", "Close-up taktil", "Pull-back hangat"], en: ["Clean wide-medium shot", "Precision slider", "Crisp rack focus", "Intimate workflow view", "Tactile close-up", "Warm pullback"] }
+    };
+
+    const CATEGORY_PRESETS = {
+      horror: { label: "Horor & Folklore", style: "Cinematic Indonesian Folklore Horror (35mm grain, eerie mist, chiaroscuro)", audio: "monolog", tone: "pelan, tegang, berbisik mencekam penuh misteri", promptStyle: "cinematic", speaker1: "Dewasa Muda Laki-laki (20–30 tahun), suara ramah dan mantap" },
+      food_jp: { label: "Kuliner Jepang (ASMR)", style: "Japanese Countryside Food Anime", audio: "asmr", tone: "hangat, tenang, dan menenangkan", promptStyle: "asmr_sensory" },
+      food_id: { label: "Kuliner Nusantara (ASMR)", style: "Cozy Indonesian Village Cinematic", audio: "asmr", tone: "hangat, tenang, dan menenangkan", promptStyle: "asmr_sensory" },
+      edu: { label: "Edukasi & Sains", style: "3D Pixar-style Warm Educational Animation", audio: "monolog", tone: "ceria, antusias, dan bersemangat", promptStyle: "edu_story", speaker1: "Dewasa Muda Perempuan (20–30 tahun), suara hangat dan jernih" },
+      adv: { label: "Petualangan & Fantasi", style: "Makoto Shinkai Golden Hour Anime", audio: "monolog", tone: "tegas, dramatis, dan penuh wibawa", promptStyle: "epic_action", speaker1: "Remaja Laki-laki (13–17 tahun), suara santai dan bersahabat" },
+      story_action: { label: "Aksi & Silat", style: "Cozy Indonesian Village Cinematic", audio: "asmr", tone: "tegas, dramatis, dan penuh wibawa", promptStyle: "epic_action" },
+      story_comedy: { label: "Komedi & Dialog", style: "Photorealistic DSLR 85mm f/1.8 (Wajah Alami, natural skin texture)", audio: "dialog", tone: "lucu, ringan, dan mengundang senyum", promptStyle: "documentary", speaker1: "Dewasa Laki-laki (31–45 tahun), suara kebapakan dan hangat", speaker2: "Orang Tua / Bapak Paruh Baya (46–60 tahun), suara berat dan menenangkan" },
+      story_calm: { label: "Cerita Hangat / Folklore", style: "Studio Ghibli Warm Watercolor Anime", audio: "monolog", tone: "hangat, tenang, dan menenangkan", promptStyle: "cinematic" },
+      tech: { label: "Teknologi & Lab AI", style: "Photorealistic DSLR 85mm f/1.8 (Wajah Alami, natural skin texture)", audio: "monolog", tone: "santai, akrab, dan bersahabat", promptStyle: "documentary", speaker1: "Dewasa Laki-laki (31–45 tahun), suara kebapakan dan hangat" },
+      kids_adv: { label: "A. Petualangan Anak", style: "Fantasy Cinematic 3D", audio: "monolog", tone: "ceria, antusias, dan bersemangat", promptStyle: "edu_story", speaker1: "Anak SD Laki-laki (7–12 tahun), suara aktif dan ingin tahu" },
+      kids_edu: { label: "B. Edukasi Anak", style: "2D Educational Cartoon", audio: "monolog", tone: "ceria, antusias, dan bersemangat", promptStyle: "edu_story", speaker1: "Dewasa Muda Perempuan (20–30 tahun), suara hangat dan jernih" },
+      kids_moral: { label: "C. Dongeng & Moral", style: "Premium 3D Family Animation", audio: "monolog", tone: "hangat, tenang, dan menenangkan", promptStyle: "cinematic", speaker1: "Nenek / Lansia Perempuan (65+ tahun), suara lembut, pelan, penuh kasih sayang" },
+      kids_animal: { label: "D. Hewan & Alam", style: "Realistic 3D Animation", audio: "monolog", tone: "lucu, ringan, dan mengundang senyum", promptStyle: "edu_story", speaker1: "Anak Kecil Perempuan (PAUD, 4–6 tahun), suara polos dan ceria" },
+      kids_daily: { label: "E. Keseharian Anak", style: "Premium 3D Family Animation", audio: "dialog", tone: "santai, akrab, dan bersahabat", promptStyle: "cinematic", speaker1: "Anak SD Perempuan (7–12 tahun), suara ceria dan lembut", speaker2: "Dewasa Perempuan (31–45 tahun), suara keibuan dan tenang" },
+      kids_islamic: { label: "F. Islami Anak", style: "Islamic 3D Animation", audio: "dialog", tone: "hangat, tenang, dan menenangkan", promptStyle: "edu_story", speaker1: "Anak SD Laki-laki (7–12 tahun), suara aktif dan ingin tahu", speaker2: "Kakek / Lansia Laki-laki (65+ tahun), suara hangat, pelan, dan bijaksana" },
+      kids_comedy: { label: "G. Komedi Anak", style: "3D Food Character", audio: "dialog", tone: "lucu, ringan, dan mengundang senyum", promptStyle: "epic_action", speaker1: "Anak Kecil Laki-laki (PAUD, 4–6 tahun), suara polos dan menggemaskan", speaker2: "Anak SD Perempuan (7–12 tahun), suara ceria dan lembut" }
+    };
+
+    const GENERIC_STAGES_FOOD = [
+      { t: "Suasana pembuka & bahan segar", a: "Cahaya alami menyinari dapur kayu yang hangat dan tenang. Bahan-bahan segar ditata rapi di atas meja.", au: "Suasana alam tenang dan bunyi wadah kayu diletakkan perlahan.", mono: "Saatnya menyiapkan hidangan spesial dari bahan segar yang baru dipetik pagi ini.", dial: ["P1: \"Bahannya segar sekali hari ini.\"", "P2: \"Pasti rasanya nanti enak banget!\""] },
+      { t: "Mencuci & memotong bahan", a: "Tangan karakter mencuci dan memotong bahan makanan dengan gerakan alami di atas talenan kayu.", au: "Suara air mengalir bersih dan irisan pisau renyah.", mono: "Kita bersihkan dan potong rapi supaya bumbunya meresap sampai ke dalam.", dial: ["P1: \"Aku bantu potong bahan-bahannya ya.\"", "P2: \"Terima kasih, pelan-pelan saja.\""] },
+      { t: "Menyalakan api & alat masak", a: "Api kecil menyala hangat memanaskan alat masak, uap tipis mulai naik menciptakan atmosfer nyaman.", au: "Bunyi api menyala lembut dan alat masak beradu pelan.", mono: "Api sudah siap, sekarang kita mulai memasaknya dengan sabar.", dial: ["P1: \"Sudah mulai panas nih.\"", "P2: \"Ayo masukkan bahan utamanya!\""] },
+      { t: "Proses memasak penuh aroma", a: "Bahan dan bumbu berpadu indah saat dimasak dengan adukan lembut. Uap hangat mengepul dan tekstur berubah menggoda.", au: "Suara desisan minyak, kuah mendidih, dan adukan spatula kayu.", mono: "Dengarkan bunyinya, aromanya mulai harum menyebar ke seluruh ruang.", dial: ["P1: \"Hmm, wanginya sudah terasa!\"", "P2: \"Sudah tidak sabar mencicipinya!\""] },
+      { t: "Menyajikan di piring hangat", a: "Masakan matang yang berkilau dipindahkan perlahan ke atas piring saji tradisional dengan uap panas mengepul.", au: "Suara makanan dituang dan piring keramik menyentuh meja.", mono: "Sudah matang sempurna. Mari kita tata rapi selagi hangat.", dial: ["P1: \"Tampilannya cantik banget ya.\"", "P2: \"Beneran menggugah selera!\""] },
+      { t: "Menikmati hidangan hangat", a: "Karakter menikmati gigitan pertama dengan ekspresi puas dan senyum tulus dalam cahaya keemasan.", au: "Suara peralatan makan menyentuh piring dan suasana damai.", mono: "Hangat, lezat, dan menenangkan. Selamat menikmati bersama keluarga.", dial: ["P1: \"Ayo makan selagi hangat!\"", "P2: \"Mmm... enak sekali!\""] }
+    ];
+    const GENERIC_STAGES_EDU = [
+      { t: "Hook & pertanyaan seru", a: "Karakter ceria membuka pelajaran di dunia penuh warna yang ramah anak, menyapa penonton sambil menunjuk objek utama.", au: "Efek suara lonceng lembut dan suasana cerah.", mono: "Halo teman-teman! Yuk kita belajar bersama dengan cara yang seru hari ini!", dial: ["P1: \"Halo! Tahu nggak ini apa?\"", "P2: \"Wah, seru banget! Ayo kita belajar bareng!\""] },
+      { t: "Mengenal bagian utama", a: "Kamera mendekat dengan pencahayaan bersih memperlihatkan objek utama dengan jelas agar mudah diingat anak.", au: "Efek suara pop lembut saat objek terlihat.", mono: "Coba perhatikan baik-baik, warnanya cerah dan bentuknya mudah diingat.", dial: ["P1: \"Lihat baik-baik bagian ini ya!\"", "P2: \"Oh, gampang sekali diingat!\""] },
+      { t: "Proses & contoh nyata", a: "Animasi menampilkan contoh penerapan nyata langkah demi langkah dengan gerakan halus dan ekspresi antusias.", au: "Efek suara ceria mengikuti gerakan edukatif.", mono: "Hebat! Sekarang kita lihat bagaimana cara kerjanya dalam kehidupan sehari-hari.", dial: ["P1: \"Sekarang coba kita praktikkan bersama!\"", "P2: \"Asyik! Aku sudah paham!\""] },
+      { t: "Tebak & interaksi kecil", a: "Karakter memberi jeda sejenak sambil tersenyum mengajak anak-anak ikut menjawab dari rumah.", au: "Efek suara kilauan bintang saat jawaban benar.", mono: "Wah, pintar sekali! Jawaban kalian hebat banget!", dial: ["P1: \"Bisa menebak jawabannya?\"", "P2: \"Bisa dong! Keren banget!\""] },
+      { t: "Rangkuman singkat", a: "Karakter mengangguk senang sambil merangkum poin penting dengan latar yang rapi dan harmonis.", au: "Musik latar ceria lembut dan suasana hangat.", mono: "Jadi jangan lupa, belajar setiap hari itu selalu menyenangkan.", dial: ["P1: \"Sudah hafal semua kan?\"", "P2: \"Sudah! Besok kita belajar lagi ya!\""] },
+      { t: "Penutup ceria & pesan positif", a: "Karakter melambaikan tangan dengan senyum lebar di bawah cahaya hangat penuh semangat.", au: "Efek suara ceria dan lambaian lembut.", mono: "Terima kasih sudah belajar bersama! Sampai jumpa di petualangan berikutnya!", dial: ["P1: \"Sampai jumpa lagi teman-teman!\"", "P2: \"Dadah! Tetap semangat belajar ya!\""] }
+    ];
+    const GENERIC_STAGES_ADV = [
+      { t: "Awal petualangan", a: "Karakter menatap dunia ajaib di depannya dengan mata berbinar penuh rasa penasaran dan semangat.", au: "Suara angin pagi lembut dan langkah kaki ringan.", mono: "Wah, dunia ini luas dan indah sekali! Ayo kita jelajahi bersama!", dial: ["P1: \"Sudah siap berangkat bertualang?\"", "P2: \"Siap sekali! Pasti seru!\""] },
+      { t: "Melewati jalur ajaib", a: "Karakter melangkah ceria melewati pemandangan penuh warna dengan detail memukau di sekelilingnya.", au: "Suara langkah riang, dedaunan, dan efek alam lembut.", mono: "Lihat ke kiri dan kanan, banyak hal menakjubkan menunggu kita.", dial: ["P1: \"Lihat betapa indahnya tempat ini!\"", "P2: \"Wah, seperti di dalam mimpi!\""] },
+      { t: "Menemukan kejutan baru", a: "Cahaya lembut menyinari petunjuk atau keajaiban kecil di hadapan karakter, memicu ekspresi kagum.", au: "Efek kilauan magis lembut.", mono: "Tunggu... coba lihat apa yang berkilau di sana!", dial: ["P1: \"Eh, ada sesuatu yang bersinar!\"", "P2: \"Ayo kita dekati pelan-pelan!\""] },
+      { t: "Kerja sama menghadapi tantangan", a: "Karakter bergerak lincah namun aman melewati rintangan kecil dengan saling membantu dan tersenyum.", au: "Suara gerakan seru dan tawa ringan.", mono: "Dengan kerja sama dan pantang menyerah, semua jadi terasa mudah!", dial: ["P1: \"Hati-hati ya, pegang tanganku!\"", "P2: \"Terima kasih, kita pasti berhasil!\""] },
+      { t: "Momen keajaiban puncak", a: "Pemandangan paling memukau terbuka lebar di hadapan mereka dalam cahaya keemasan yang hangat.", au: "Suara angin lembut dan nada penuh kekaguman.", mono: "Akhirnya kita sampai! Sungguh pemandangan yang tak terlupakan.", dial: ["P1: \"Kita berhasil sampai di sini!\"", "P2: \"Luar biasa indah!\""] },
+      { t: "Pulang membawa pesan baik", a: "Karakter tersenyum bahagia melambai ke kamera sebelum matahari terbenam lembut.", au: "Suara alam sore yang damai.", mono: "Setiap petualangan selalu mengajarkan keberanian dan kebaikan.", dial: ["P1: \"Besok kita bertualang lagi ya!\"", "P2: \"Tentu saja! Sampai jumpa!\""] }
+    ];
+    const GENERIC_STAGES_STORY = [
+      { t: "Pembuka hangat & perkenalan", a: "Latar tempat hidup dan cerah. Karakter utama beraktivitas ramah dengan ekspresi wajah sangat ekspresif.", au: "Suasana lingkungan hangat dan akrab.", mono: "Di sebuah tempat yang damai, dimulailah kisah sederhana penuh makna.", dial: ["P1: \"Selamat pagi! Hari yang cerah sekali ya.\"", "P2: \"Iya, enak sekali untuk bermain bersama!\""] },
+      { t: "Kejadian & interaksi utama", a: "Karakter bertemu teman atau menghadapi pilihan kecil yang menguji kejujuran, empati, atau kesabaran.", au: "Suara langkah, gestur, dan suasana latar organik.", mono: "Terkadang pilihan kecil justru menunjukkan betapa besarnya kebaikan hati kita.", dial: ["P1: \"Wah, apa yang harus kita lakukan sekarang?\"", "P2: \"Kita lakukan hal yang baik dan jujur saja!\""] },
+      { t: "Puncak cerita menyentuh", a: "Momen klimaks yang ramah anak memperlihatkan keberanian, saling menolong, atau kelucuan puncak.", au: "Efek suara alami yang hidup dan ekspresif.", mono: "Lihatlah betapa indahnya saat semua saling membantu dengan tulus.", dial: ["P1: \"Terima kasih banyak sudah menolongku!\"", "P2: \"Sama-sama, kita kan sahabat!\""] },
+      { t: "Kehangatan & senyum bersama", a: "Suasana menjadi teduh dan penuh kebahagiaan dengan senyum lebar di wajah setiap karakter.", au: "Suara sore tenang dan angin sepoi-sepoi.", mono: "Kebaikan selalu membawa kebahagiaan untuk semua orang.", dial: ["P1: \"Hati terasa senang sekali ya!\"", "P2: \"Iya, berbagi itu memang indah!\""] },
+      { t: "Pesan moral singkat", a: "Karakter menghadap kamera dengan ramah, menegaskan nilai kebaikan dari cerita ini.", au: "Suara latar lembut dan menenangkan.", mono: "Ingat ya, selalu berbuat baik, jujur, dan sayang kepada sesama.", dial: ["P1: \"Jangan lupa selalu berbuat baik ya!\"", "P2: \"Siap! Pasti kita lakukan!\""] },
+      { t: "Penutup manis", a: "Kamera perlahan menjauh menampilkan latar indah dalam cahaya keemasan yang damai.", au: "Suara alam petang lembut.", mono: "Sampai jumpa di cerita seru berikutnya!", dial: ["P1: \"Sampai ketemu lagi besok!\"", "P2: \"Dadah semuanya!\""] }
+    ];
+    const GENERIC_STAGES_ISLAMIC = [
+      { t: "Pembuka salam & niat baik", a: "Anak muslim rapi tersenyum ceria di lingkungan rumah atau masjid yang bersih, hangat, dan damai.", au: "Suasana pagi sejuk dan tenang.", mono: "Assalamualaikum teman-teman! Yuk kita belajar kebaikan hari ini.", dial: ["P1: \"Assalamualaikum! Mau ikut belajar kebaikan?\"", "P2: \"Waalaikumussalam! Ayo, semangat sekali!\""] },
+      { t: "Belajar adab & tata cara", a: "Karakter mempraktikkan ibadah, doa, atau adab baik dengan bimbingan lembut yang mudah ditiru anak.", au: "Suara air/langkah lembut dan suasana damai.", mono: "Mari kita lakukan dengan tertib, pelan-pelan, dan penuh keikhlasan.", dial: ["P1: \"Begini ya cara melakukannya dengan benar?\"", "P2: \"Betul sekali, pintar dan rapi!\""] },
+      { t: "Praktik & keteladanan", a: "Adegan menampilkan anak mempraktikkan akhlak mulia dalam kehidupan sehari-hari bersama keluarga atau teman.", au: "Suara lingkungan rumah/masjid yang hangat.", mono: "Anak saleh selalu senang mengamalkan ilmu yang sudah dipelajari.", dial: ["P1: \"Alhamdulillah, sekarang aku sudah bisa!\"", "P2: \"Masya Allah, terus diamalkan setiap hari ya!\""] },
+      { t: "Rasa syukur & doa bersama", a: "Karakter menengadahkan tangan atau tersenyum teduh penuh syukur dalam cahaya lembut keemasan.", au: "Suara angin sejuk dan suasana hening yang damai.", mono: "Jangan lupa selalu bersyukur dan berdoa memohon keberkahan.", dial: ["P1: \"Semoga kita selalu jadi anak yang baik.\"", "P2: \"Aamiin, semangat terus ya!\""] },
+      { t: "Pesan kebaikan", a: "Karakter menyampaikan pengingat singkat yang hangat kepada penonton cilik.", au: "Suara latar tenang dan nyaman.", mono: "Mulai dari hal kecil setiap hari, kebaikan akan tumbuh besar.", dial: ["P1: \"Yuk kita terapkan di rumah mulai hari ini!\"", "P2: \"Insya Allah, siap!\""] },
+      { t: "Salam penutup hangat", a: "Karakter melambaikan tangan santun di halaman masjid atau rumah berlatar langit sore indah.", au: "Suasana sore damai.", mono: "Wassalamualaikum warahmatullahi wabarakatuh. Sampai jumpa lagi!", dial: ["P1: \"Wassalamualaikum teman-teman!\"", "P2: \"Waalaikumussalam, sampai jumpa!\""] }
+    ];
+
+    const HORROR_STAGES_KOTAK = [
+      { t: "Tali merah yang terurai", a: "Di meja kayu ruang tamu yang remang, narrator menyentuh kotak makan aluminium bertali merah yang baru diantar tanpa nama.", au: "Hujan rintik di kaca, detak jam dinding tersendat.", mono: "Jam dua dini hari dan kotak makan aluminium ini sudah ada di meja ruang tamu, padahal kurir terakhir pulang jam delapan malam. Tali merah yang mengikat tutupnya masih lembap seperti baru terkena embun. Aku ragu membukanya, tapi aroma melati kering justru tercium jelas dari celah tutupnya.", dial: ["P1: \"Siapa yang naruh kotak makan ini di meja?\"", "P2: \"Jangan dibuka dulu, talinya masih basah.\""] },
+      { t: "Lampu teras berkedip", a: "Saat jari membuka kait kotak, lampu teras di luar berkedip dua kali dan memantulkan bayangan seseorang berdiri di balik tirai.", au: "Dengung lampu neon, langkah pelan di lantai papan.", mono: "Begitu kaitnya berbunyi klik, lampu teras di luar berkedip pelan lalu padam. Di pantulan kaca jendela, siluet bertubuh ramping tampak diam memandang ke arah meja ini. Napasku tertahan karena aku tahu tidak ada siapa-siapa di halaman.", dial: ["P1: \"Lampunya mati pas kita buka.\"", "P2: \"Lihat bayangan di balik tirai itu...\""] },
+      { t: "Isi yang tidak pernah dimasak", a: "Tutup terbuka sedikit; di dalamnya tersusun nasi hangat mengepul dan sepucuk kertas bertuliskan jam kepulangan yang belum terjadi.", au: "Desis uap tipis, gemerisik kertas tua.", mono: "Di balik tutupnya bukan lauk sisa warung, melainkan nasi hangat yang masih mengepul dan secarik kertas lipat. Tulisannya persis tulisan tangan ibu, menyebut jam nol dua lewat sepuluh. Padahal di ponselku, jarum menit baru saja bergeser ke angka sembilan.", dial: ["P1: \"Nasinya masih panas banget.\"", "P2: \"Kertasnya bilang jam dua lewat sepuluh.\""] },
+      { t: "Suara sendok dari dapur", a: "Kamera menyusuri lorong sempit menuju dapur; suara sendok beradu pelan terdengar berulang dari balik pintu yang setengah terbuka.", au: "Dentingan logam pelan, napas bergetar.", mono: "Dari balik pintu dapur yang setengah terbuka, terdengar sendok menyentuh piring keramik secara berirama. Bukan bunyi orang memasak, melainkan pola ketukan yang sama persis dengan detik jam. Aku menyorotkan senter ke lantai dan melihat jejak air mengarah ke kursiku.", dial: ["P1: \"Dengar suara sendok dari dapur?\"", "P2: \"Iya, iramanya kayak detik jam.\""] },
+      { t: "Panggilan dari balik cermin", a: "Narrator menoleh ke cermin lorong; pantulan tangannya memegang kotak makan, sementara bayangan di belakangnya meletakkan satu jari di bibir.", au: "Bisikan lirih berjarak dekat, gema kosong.", mono: "Di cermin lorong itu, bayanganku tidak lagi meniru gerakan tanganku. Sosok di belakangnya mencondongkan wajah dan meletakkan satu jari di bibir, seolah memintaku tidak bersuara. Saat aku mundur selangkah, gagang pintu di belakangku ikut bergetar.", dial: ["P1: \"Jangan lihat cerminnya, mundur!\"", "P2: \"Pintunya mulai bergetar sendiri.\""] },
+      { t: "Pukul 02.10 & pesan tertinggal", a: "Layar ponsel menyala menunjukkan 02.10; kotak makan kini kosong dengan tali merah terikat rapi di gagang pintu kamar.", au: "Getar notifikasi pelan, angin subuh.", mono: "Layar ponselku akhirnya menyala di angka dua lewat sepuluh, dan bunyi dari dapur mendadak hilang. Ketika aku kembali ke ruang tamu, kotak makan itu sudah kosong—tapi tali merahnya kini terikat rapi di gagang pintu kamarku. Besok malam, aku tidak akan pernah lagi menerima kiriman tanpa nama.", dial: ["P1: \"Kotaknya sudah kosong!\"", "P2: \"Tali merahnya pindah ke pintu kamar.\""] }
+    ];
+
+    const HORROR_STAGES_RUMAH = [
+      { t: "Rekaman dimulai di ruang tamu", a: "Narrator memegang kamera genggam di ruang tamu rumah kayu tua; senter LED menyorot lantai berdebu dengan jejak kaki kecil yang baru.", au: "Angin menderu di celah dinding dan dengung kamera merekam.", mono: "Rekaman ini aku mulai jam sembilan malam di rumah almarhum kakek. Lantainya berdebu, tapi ada jejak kaki kecil yang baru saja lewat.", dial: ["P1: \"Kok jejaknya kecil banget?\"", "P2: \"Jangan terlalu dekat, rekam saja.\""] },
+      { t: "Pintu kamar terbuka sendiri", a: "Senter menyorot pintu kamar yang perlahan berderit terbuka padahal jendela terkunci dari dalam.", au: "Derit engsel panjang dan napas narator yang tertahan.", mono: "Pintu kamar itu terbuka pelan, padahal semua jendela sudah kukunci dari dalam. Senterku bergetar, tapi aku tetap merekam.", dial: ["P1: \"Pintunya kebuka sendiri...\"", "P2: \"Tahan, jangan keluar dulu.\""] },
+      { t: "Langkah kecil di lorong", a: "Kamera bergerak menyusuri lorong gelap; sorot senter menangkap bayangan kecil yang berhenti tepat di ujung lorong.", au: "Langkah kaki pelan di lantai papan, lalu sunyi.", mono: "Di ujung lorong ada langkah kecil yang berhenti tepat saat senterku menyorotnya. Tidak ada siapa-siapa di sana, hanya bekas telapak basah.", dial: ["P1: \"Itu tadi suara langkah?\"", "P2: \"Iya, dan berhenti pas kamu lihat.\""] },
+      { t: "Foto keluarga di dinding", a: "Senter menyorot foto keluarga tua di dinding; wajah di foto tampak menoleh ke arah kamera yang sebelumnya menghadap ke depan.", au: "Dengung listrik lemah dan bunyi kaca bergetar.", mono: "Foto keluarga di dinding ini tadinya menghadap ke depan. Sekarang wajah anak kecil di pojok foto menoleh pelan ke arah kamera.", dial: ["P1: \"Tadi dia nggak menoleh, kan?\"", "P2: \"Aku juga lihat. Jangan dipandangi terus.\""] },
+      { t: "Senter berkedip lalu padam", a: "Senter LED berkedip berulang, dan saat padam, hanya cahaya bulan dari celah jendela yang tersisa.", au: "Bunyi klik senter dan hening yang menekan.", mono: "Senterku berkedip dua kali lalu mati. Dalam gelap, aku mendengar seseorang berbisik namaku dari dekat sekali.", dial: ["P1: \"Senternya mati!\"", "P2: \"Nyalakan cepat, aku nggak bisa lihat apa-apa!\""] },
+      { t: "Pagi hari, rekaman terhenti", a: "Cahaya subuh masuk melalui jendela; kamera tergeletak di lantai dengan layar menampilkan rekaman yang berhenti.", au: "Kicau burung pagi dan sunyi yang panjang.", mono: "Pagi datang dan rumah itu kembali sunyi. Tapi rekaman ini terus berjalan di layar, dan di pojok frame ada bayangan yang tidak pernah pergi.", dial: ["P1: \"Sudah pagi, akhirnya tenang.\"", "P2: \"Jangan putar lagi rekamannya.\""] }
+    ];
+    const HORROR_STAGES_BAMBU = [
+      { t: "Jalan tanah berembun", a: "Penjelajah malam berjalan membawa lentera minyak redup di jalan tanah yang berembun, diapit rumpun bambu tinggi yang menjulang.", au: "Langkah kaki di tanah basah dan embun menetes dari daun bambu.", mono: "Subuh belum datang dan jalan setapak ini sudah basah oleh embun. Lentera minyakku redup, tapi cukup untuk melihat rumpun bambu di kiri dan kanan.", dial: ["P1: \"Jalannya sepi sekali pagi ini.\"", "P2: \"Jangan berhenti, teruskan saja.\""] },
+      { t: "Bisikan dari rumpun bambu", a: "Dari balik rumpun bambu terdengar bisikan lirih; batang bambu bergoyang meski tidak ada angin, dan kabut tipis mengalir ke arah kamera.", au: "Desir bambu bergesekan dan bisikan berjarak dekat.", mono: "Dari balik rumpun bambu terdengar bisikan memanggil nama kecilku. Anehnya, bambu-bambu itu bergoyang padahal udara diam sama sekali.", dial: ["P1: \"Kamu dengar bisikan itu?\"", "P2: \"Jangan jawab, terus jalan.\""] },
+      { t: "Lentera mulai meredup", a: "Nyala lentera mengecil perlahan; bayangan panjang narator memanjang ke arah rumpun bambu yang gelap.", au: "Desis sumbu lentera dan napas yang memburu.", mono: "Nyala lentera ini makin kecil, dan bayanganku memanjang ke arah rumpun bambu. Di ujung bayangan itu, ada satu bayangan lain yang tidak ikut bergerak.", dial: ["P1: \"Lenteranya mau padam!\"", "P2: \"Pelan-pelan, jangan lari.\""] },
+      { t: "Sosok di balik kabut", a: "Dalam kabut subuh yang tebal, siluet tinggi berdiri diam di antara batang bambu, kepalanya sedikit miring memandang lentera.", au: "Hening tebal dan tetesan embun jatuh pelan.", mono: "Di balik kabut ada siluet tinggi yang berdiri diam di antara batang bambu. Kepalanya miring sedikit, seperti sedang memperhatikan lenteraku.", dial: ["P1: \"Ada orang di sana?\"", "P2: \"Jangan dijawab... dia belum bergerak.\""] },
+      { t: "Nyanyian pelan yang menjauh", a: "Nyanyian lirih terdengar dari kejauhan; siluet di kabut perlahan mundur dan menghilang ke dalam rumpun bambu.", au: "Nyanyian lirih dan gemerisik daun yang makin jauh.", mono: "Nyanyian lirih itu terdengar dari kejauhan, makin lama makin menjauh. Siluet tadi mundur pelan, lalu lenyap begitu saja ke dalam rumpun bambu.", dial: ["P1: \"Dia pergi... tapi suaranya masih ada.\"", "P2: \"Iya, jangan menoleh ke belakang.\""] },
+      { t: "Fajar, jejak kembali", a: "Cahaya fajar menembus kabut; di tanah basah tampak jejak kaki yang berjalan kembali ke arah narator.", au: "Kicau burung pertama dan angin pagi yang sejuk.", mono: "Fajar akhirnya datang dan kabut mulai terangkat. Tapi di tanah basah di depanku ada jejak kaki yang berjalan kembali ke arah tempatku berdiri.", dial: ["P1: \"Jejak itu mengarah ke kita...\"", "P2: \"Ayo pulang sekarang juga.\""] }
+    ];
+
+    const THEMES = {
+      horor_kotak_makan: { cat: "horror", titleId: "Kotak Makan Terakhir di Meja Ruang Tamu 🍱🕯️", moodId: "sunyi dingin jam 02.00 dini hari, cahaya lilin & hujan di kaca", lockId: "anak dewasa berjaket gelap, kotak makan aluminium terikat tali merah, meja kayu tua, jam dinding mati", propAnchor: "kotak makan aluminium bertali merah", age: "Dewasa", isKids: false, scenes: HORROR_STAGES_KOTAK },
+      horor_rumah_tua: { cat: "horror", titleId: "Rekaman Malam di Rumah Tua Desa 🏚️👻", moodId: "mencekam, berkabut tipis, senter LED dan bayangan panjang", lockId: "narator pria 25 thn jaket gelap, kamera genggam, senter LED, rumah kayu tua", propAnchor: "senter LED baterai berkedip", age: "Remaja–Dewasa", isKids: false, scenes: HORROR_STAGES_RUMAH },
+      horor_kebun_bambu: { cat: "horror", titleId: "Bisikan di Kebun Bambu Subuh 🎋🕯️", moodId: "mistis folklore Nusantara, bayangan panjang, kabut dingin", lockId: "penjelajah malam beransel, lentera minyak redup, rumpun bambu tinggi, jalan tanah berembun", propAnchor: "lentera minyak redup", age: "Dewasa", isKids: false, scenes: HORROR_STAGES_BAMBU },
+      kepiting: { cat: "food_jp", titleId: "Memasak kepiting saus pedas hasil tangkapan sungai 🦀🌶️", moodId: "pedesaan hangat dan menenangkan di bawah cahaya matahari pagi lembut", lockId: "karakter perempuan berwajah alami, topi jerami pita biru, celemek merah kotak-kotak, kepiting segar, keranjang bambu, sungai jernih, rumah kayu", propAnchor: "keranjang bambu & wajan besi hitam", age: "Umum", isKids: false, scenes: [
+        { t: "Menangkap kepiting di sungai", a: "Di tepi sungai jernih yang mengalir tenang, karakter perempuan menangkap kepiting segar menggunakan serok jaring. Cahaya pagi memantul di permukaan air.", au: "Gemericik air sungai dan percikan lembut.", mono: "Air sungai pagi ini jernih sekali. Wah, lihat, kepitingnya besar dan segar.", dial: ["P1: \"Airnya jernih sekali hari ini. Ayo kita tangkap kepitingnya!\"", "P2: \"Wah, besar banget! Hati-hati capitnya ya!\""] },
+        { t: "Mencuci dan membersihkan kepiting", a: "Karakter mencuci kepiting dengan air bersih mengalir di wadah bambu sebelum ditata di keranjang bambu.", au: "Air bersih membilas kepiting dan keranjang bambu.", mono: "Kita bersihkan dulu satu per satu supaya segar saat dimasak nanti.", dial: ["P1: \"Sudah bersih semua, sekarang siap dibawa ke dapur.\"", "P2: \"Pasti mantap rasanya nanti!\""] },
+        { t: "Mengiris bumbu segar", a: "Tangan karakter mengiris cabai merah, bawang merah, tomat segar, dan daun bawang di atas talenan kayu.", au: "Suara pisau renyah mengiris bumbu.", mono: "Sekarang kita iris cabai, bawang, tomat, dan daun bawang tipis-tipis.", dial: ["P1: \"Bumbunya diiris tipis supaya harum meresap.\"", "P2: \"Jangan terlalu pedas ya, tapi tetap mantap!\""] },
+        { t: "Memanaskan wajan dan minyak", a: "Kompor menyala hangat, wajan besi hitam diletakkan, minyak keemasan dituangkan mengalir halus.", au: "Kompor menyala lembut dan minyak dituangkan.", mono: "Saatnya panaskan wajan dan minyaknya perlahan.", dial: ["P1: \"Minyaknya sudah mulai panas.\"", "P2: \"Ayo mulai tumis bumbunya!\""] },
+        { t: "Menumis kepiting saus pedas", a: "Bawang, cabai, dan tomat ditumis harum, disusul kepiting segar dan kucuran saus kecap kental dengan uap mengepul.", au: "Minyak mendesis dan adukan spatula kayu.", mono: "Aromanya sudah wangi sekali. Saus pedasnya meresap sempurna.", dial: ["P1: \"Sausnya sudah mengental dan harum!\"", "P2: \"Sudah tidak sabar mencicipinya!\""] },
+        { t: "Menikmati kepiting saus pedas", a: "Kepiting saus pedas disajikan bersama nasi putih hangat. Karakter menikmati gigitan pertama dengan senyum bahagia.", au: "Peralatan makan menyentuh mangkuk dan suasana pedesaan tenang.", mono: "Hangat, pedas, dan nikmat sekali. Selamat makan!", dial: ["P1: \"Siap disantap selagi hangat!\"", "P2: \"Mmm... enak banget, hangat dan segar!\""] }
+      ]},
+      kopi: { cat: "food_id", titleId: "Menyeduh kopi hitam Lombok hangat pagi berkabut ☕🌿", moodId: "pagi pedesaan tenang dan berkabut tipis dengan cahaya keemasan", lockId: "karakter utama berwajah alami, baju santai, cangkir keramik cokelat, teko leher angsa, meja kayu teras, kebun kopi", age: "Umum", isKids: false, scenes: GENERIC_STAGES_FOOD }
+    };
+
+    const EXTRA_UNIVERSAL = {
+      udang_sungai: ["food_id", "Membakar udang galah madu segar pinggir sungai 🦐🔥", "sore jernih di tepi sungai", "karakter santai, panggangan arang, udang galah besar, olesan madu, daun pisang"],
+      ikan_bakar: ["food_id", "Ikan segar bakar sambal matah di kebun desa 🐟🔥", "sore tropis pedesaan hangat", "koki desa bercelemek, panggangan arang, kipas bambu, ikan segar"],
+      sup_kerang: ["food_id", "Memasak sup kerang hangat pinggir pantai 🐚🍲", "angin laut sore lembut", "karakter pantai, panci tanah liat, kerang segar, jahe, serai"],
+      ayam_taliwang: ["food_id", "Ayam Taliwang bakar pedas khas Lombok 🍗🌶️", "sore hangat dapur tradisional Lombok", "koki Lombok bercelemek, panggangan arang, cobek batu, ayam bakar bumbu merah"],
+      plecing_kangkung: ["food_id", "Plecing kangkung segar cobek batu Lombok 🥬🌶️", "siang cerah segar di kebun desa", "karakter perempuan, cobek batu besar, kangkung segar, tomat merah, jeruk limau"],
+      nasi_goreng: ["food_id", "Nasi goreng kampung di atas tungku kayu bakar 🍳🔥", "malam pedesaan hangat cahaya tungku", "karakter rumah tangga, wajan besi hitam, tungku kayu bakar"],
+      sate_lilit: ["food_id", "Sate lilit rempah di atas bara arang 🍢🔥", "sore hangat halaman rumah tradisional", "koki bercelemek batik, batang serai, panggangan arang"],
+      soto_ayam: ["food_id", "Soto ayam kuah kuning hangat pagi hari 🍲🍋", "pagi cerah sejuk dapur desa", "ibu rumah tangga, panci kuah kuning, mangkuk ayam jago"],
+      rendang: ["food_id", "Memasak rendang daging tungku tradisional 🥩🔥", "sore syahdu aroma rempah desa", "koki tradisional, kuali besar, spatula kayu, tungku kayu"],
+      bakso_kuah: ["food_id", "Bakso kuah hangat gerobak sore 🍲🥢", "sore gerimis syahdu jalan desa", "penjual bakso ramah, dandang beruap, mangkuk ayam jago"],
+      mie_tektek: ["food_id", "Mie goreng tek-tek malam hujan 🍜🔥", "malam hujan rintik lampu warung hangat", "koki malam, wajan besi panas, mie kuning, sawi hijau"],
+      ramen: ["food_jp", "Ramen kuah hangat di rumah kayu pedesaan 🍜", "sore hangat rumah kayu tradisional Jepang", "koki bercelemek linen, panci tanah liat, mangkuk biru"],
+      onigiri: ["food_jp", "Onigiri bakar kecap & sup miso hangat 🍙🥣", "pagi cerah desa Jepang", "karakter perempuan bercelemek krem, onigiri segitiga, mangkuk miso"],
+      matcha_dango: ["food_jp", "Dango panggang & teh matcha sore hari 🍡🍵", "sore musim gugur hangat", "mangkuk matcha, pengocok bambu, tusukan dango"],
+      tempura: ["food_jp", "Tempura sayuran kebun renyah 🍤🥬", "siang cerah dapur desa Jepang", "koki bercelemek biru muda, wajan minyak panas, sayuran segar"],
+      takoyaki: ["food_jp", "Takoyaki panas tabur katsuobushi 🐙🔥", "sore festival desa Jepang penuh lentera", "penjual takoyaki, cetakan besi bundar, katsuobushi"],
+      pisang_goreng: ["food_id", "Pisang goreng madu renyah teman sore 🍌🍯", "sore cerah damai di teras rumah", "karakter santai, wajan besi, piring kayu"],
+      roti_bakar: ["food_jp", "Roti panggang mentega & teh jahe hangat 🍞🍵", "pagi sejuk hujan rintik di jendela", "karakter santai, roti tebal, mentega, cangkir teh jahe"],
+      kolak: ["food_id", "Kolak pisang ubi santan hangat sore hari 🍠🍌", "sore hangat nostalgia dapur desa", "panci tanah liat, santan kental, gula merah, pisang, ubi"],
+      es_cendol: ["food_id", "Es cendol dawet gula aren segar 🧊🥤", "siang terik menyegarkan bawah pohon", "gelas kaca bening, es batu, santan putih, gula aren cair"],
+      martabak_manis: ["food_id", "Martabak manis cokelat keju lumer 🥞🧀", "malam santai lampu kedai hangat", "loyang besi bundar tebal, mentega, cokelat, keju"],
+      fotosintesis: ["edu", "Proses Fotosintesis di Daun Hijau 🌱☀️", "pagi cerah edukatif penuh sinar matahari", "daun hijau segar, sinar matahari keemasan, taman sekolah"],
+      tata_surya: ["edu", "Menjelajah Tata Surya & Planet 🪐🚀", "luar angkasa penuh bintang & nebula hangat", "penjelajah cilik berhelm astronot, planet tata surya"],
+      metamorfosis: ["edu", "Metamorfosis Kupu-Kupu (Telur ke Dewasa) 🦋🌿", "taman bunga pagi lembut penuh keajaiban", "telur kecil, ulat hijau lucu, kepompong, kupu-kupu indah"],
+      sistem_pencernaan: ["edu", "Perjalanan Makanan di Sistem Pencernaan 🍎🔬", "visual edukasi bersih ramah anak", "guru ramah, model 3D tubuh manusia transparan edukatif"],
+      telinga_manusia: ["edu", "Cara Kerja Telinga Manusia Mendengar 👂🎶", "studio sains cerah dengan gelombang suara", "model anatomi telinga bersih, gelombang suara emas lembut"],
+      pecahan_matematika: ["edu", "Belajar Pecahan Matematika Lewat Pizza 🍕📐", "ruang kelas hangat ceria", "meja kayu kelas, loyang pizza terbagi rapi, kartu angka"],
+      siklus_air: ["edu", "Siklus Air: Penguapan Hingga Hujan 💧🌧️", "alam cerah laut, awan, gunung, sungai", "uap air naik, awan lembut, rintik hujan segar"],
+      ekosistem_laut: ["edu", "Menjaga Terumbu Karang & Ekosistem Laut 🐠🪸", "bawah laut tropis jernih", "terumbu karang sehat, ikan kecil warna-warni, penyu"],
+      descriptive_text: ["edu", "English Descriptive Text di Sekolah 🏫📖", "kelas modern Indonesia cerah bersahabat", "guru ramah di depan kelas, siswa membawa buku catatan"],
+      hutan_ajaib: ["adv", "Petualangan di Hutan Ajaib Bercahaya ✨🌲", "malam fantasi magis kunang-kunang", "petualang muda berjubah, lentera hangat, pohon bercahaya"],
+      menyelam_laut: ["adv", "Menyelam ke Terumbu Karang & Kota Bawah Laut 🐠🌊", "bawah laut biru jernih", "penyelam muda, terumbu karang, gelembung berkilau"],
+      mendaki_rinjani: ["adv", "Pendakian Pagi Menuju Puncak Gunung Rinjani ⛰️🌅", "pagi berkabut sunrise keemasan", "pendaki membawa ransel, jaket outdoor, lautan awan"],
+      pulau_harta: ["adv", "Mencari Peta Harta Karun di Pulau Terpencil 🗺️🏝️", "siang tropis air laut pirus", "petualang membawa peta kuno, kompas, peti kayu antik"],
+      perjalanan_waktu: ["adv", "Mesin Waktu ke Zaman Dinosaurus 🦖⏳", "lembah purba megah kabut pagi", "penjelajah waktu cilik, portal cahaya, dinosaurus jinak"],
+      perkemahan_malam: ["adv", "Berkemah di Bawah Langit Penuh Bintang ⛺🌌", "malam pegunungan tenang api unggun", "tenda kemah menyala hangat, api unggun, galaksi"],
+      kastil_awan: ["adv", "Kastil Melayang di Atas Lautan Awan 🏰☁️", "langit senja pastel penuh awan lembut", "kastil putih megah melayang, petualang cilik"],
+      batu_menangis: ["story_calm", "Legenda Batu Menangis (Folklore Nusantara) 🪨😢", "pedesaan klasik Nusantara emosional", "ibu tua sederhana, putri tradisional, jalan berbatu"],
+      silat_pendekar: ["story_action", "Latihan Silat Pendekar di Hutan Bambu 🥋🎋", "pagi berkabut berkas cahaya bambu", "pendekar silat gelap, ikat kepala, hutan bambu tinggi"],
+      taichi_kabut: ["story_action", "Latihan Tai Chi Pagi di Tepi Danau 🧘‍♂️🌫️", "pagi berkabut permukaan danau cermin", "karakter berpakaian longgar putih di tepi danau"],
+      komedi_warung: ["story_comedy", "Sketsa Komedi Ngopi di Warung Desa ☕😂", "sore santai penuh tawa warung kopi", "dua cangkir kopi hitam, dua bapak desa ekspresif"],
+      pasar_pagi: ["story_calm", "Kehidupan Ramai Pasar Pagi Pedesaan 🧺☀️", "pagi cerah penuh energi", "pedagang ramah, keranjang sayuran & buah segar"],
+      gotong_royong: ["story_calm", "Gotong Royong Bersih Desa Bersama Warga 🤝🌿", "pagi cerah kebersamaan jalan desa", "warga desa, sapu lidi, keranjang bambu, anak tersenyum"],
+      senja_sawah: ["story_calm", "Mengayuh Sepeda di Pematang Sawah Senja 🚲🌾", "senja keemasan hangat nostalgia", "sepeda ontel klasik, sawah hijau menguning, langit oranye"],
+      lab_ai: ["tech", "Eksperimen di Laboratorium AI & Komputer 🤖💻", "lab modern bersih aksen biru hangat", "pakar AI Indonesia DSLR 85mm, monitor data modern"],
+      programmer_malam: ["tech", "Malam Sunyi Programmer Membuat Aplikasi 👨‍💻☕", "malam tenang lampu meja hangat", "programmer Indonesia, kopi hitam Lombok, laptop modern"]
+    };
+
+    // ===== Tambahan V11: 23 tema universal baru (entri lama tidak diubah) =====
+    const EXTRA_UNIVERSAL_2 = {
+      sate_madura: ["food_id", "Sate Ayam Madura Bakar Manis 🍢🔥", "sore hangat warung pinggir jalan", "penjual sate bercelemek, panggangan arang, bumbu kacang kental, lontong"],
+      gudeg_jogja: ["food_id", "Gudeg Jogja Manis Dimasak Lama 🥘🌰", "pagi tenang dapur tradisional Jawa", "ibu penjual bercelemek batik, kuali tanah liat besar, nangka muda, telur pindang"],
+      rawon_surabaya: ["food_id", "Rawon Kuah Hitam Kluwek Hangat 🍲🖤", "pagi sejuk warung rawon yang ramai", "koki bercelemek, panci kuah hitam, kluwek, tauge, sambal, nasi putih"],
+      pempek_palembang: ["food_id", "Pempek Kapal Selam dengan Cuko Pedas 🐟🍶", "sore tepi sungai yang tenang", "penjual pempek ramah, cuko cokelat pekat, lenjer ikan, mangkuk kecil"],
+      rujak_cingur: ["food_id", "Rujak Cingur Segar Bumbu Petis 🥗🌶️", "siang cerah pasar tradisional", "penjual rujak bercelemek, cobek batu, cingur, sayuran segar, petis hitam"],
+      bubur_kacang: ["food_id", "Bubur Kacang Hijau Manis Hangat 🫘🥥", "pagi berembun dapur rumah sederhana", "ibu rumah tangga, panci kayu, santan, daun pandan, gula merah"],
+      opor_lebaran: ["food_id", "Opor Ayam Santan untuk Hari Raya 🍗🌿", "pagi hari raya cerah di meja makan keluarga", "keluarga berbaju rapi, opor santan kuning, ketupat, sambal goreng"],
+      gado_gado: ["food_id", "Gado-Gado Sayur Segar dengan Bumbu Kacang 🥗🥜", "siang teduh di bawah pohon warung", "penjual bercelemek, cobek batu, sayuran rebus, kerupuk udang"],
+      yakitori: ["food_jp", "Yakitori Panggang Arang di Kedai Malam 🍢", "malam hangat kedai kecil bercahaya lentera", "koki bercelemek hitam, panggangan arang, tusuk ayam, saus tare"],
+      okonomiyaki: ["food_jp", "Okonomiyaki Kubis Gurih di Atas Pelat Besi 🥞🥬", "sore ramai kedai teppan", "koki ramah, pelat besi panas, saus cokelat, katsuobushi"],
+      udon_hangat: ["food_jp", "Udon Kuah Hangat di Musim Dingin ❄️🍜", "pagi bersalju tenang di dapur kayu", "karakter bersweater, mangkuk udon besar, daun bawang, tempura"],
+      siklus_katak: ["edu", "Siklus Hidup Katak dari Telur hingga Dewasa 🐸🥚", "kolam jernih pagi cerah edukatif", "telur katak bening, berudu, katak muda, daun teratai"],
+      rantai_makanan: ["edu", "Rantai Makanan di Hutan Tropis 🌳🦅", "hutan tropis hijau penuh cahaya", "tumbuhan, serangga, burung, dan harimau kecil dalam satu ekosistem"],
+      pelangi: ["edu", "Bagaimana Pelangi Terbentuk Setelah Hujan 🌈💧", "sore cerah setelah hujan, cahaya matahari miring", "prisma kaca, tetes air hujan, busur pelangi, anak penasaran"],
+      benua_dunia: ["edu", "Mengenal Benua-Benua di Dunia 🌍🗺️", "ruang kelas hangat dengan globe besar", "globe berwarna, peta dunia, kartu benua, pelajar cilik"],
+      gravitasi: ["edu", "Gravitasi dalam Kehidupan Sehari-hari 🍎⬇️", "halaman sekolah cerah siang hari", "apel jatuh dari pohon, bola memantul, model bumi, kelas ceria"],
+      gua_karst: ["adv", "Menjelajah Gua Karst Berhias Stalaktit ✨🪨", "gua sejuk dengan cahaya senter dan tetesan air", "penjelajah berhelm, senter kepala, tali panjang, batu kapur berkilau"],
+      mangrove: ["adv", "Ekspedisi Hutan Mangrove di Tepi Laut 🌿🚣", "pagi berkabut lembut di perairan tenang", "perahu kayu kecil, akar mangrove melengkung, burung bangau putih"],
+      danau_toba: ["adv", "Perjalanan Menyeberang Danau Toba 🛶🏞️", "sore keemasan di danau besar bergelombang lembut", "kapal feri kecil, pemandu ramah, bukit hijau di tepi danau"],
+      komodo: ["adv", "Bertemu Komodo di Sabana Hijau 🦎🌴", "siang cerah sabana kering dengan laut biru", "ranger bertopi, teropong, komodo besar yang tenang, perahu nelayan"],
+      lumbung_padi: ["story_calm", "Gotong Royong Mengisi Lumbung Padi Desa 🌾🏡", "sore keemasan di halaman lumbung kayu", "warga desa berbaju sederhana, karung padi, keranjang bambu, anak-anak membantu"],
+      jamu_keliling: ["story_calm", "Ibu Penjual Jamu Keliling di Pagi Hari 🫙☀️", "pagi sejuk jalan kampung berembun", "ibu penjual bersanggul, gendongan kain batik, botol jamu kuning, pelanggan ramah"],
+      robot_bahasa: ["tech", "Robot Kecil Belajar Bahasa dari Anak-Anak 🤖📚", "ruang belajar modern yang hangat", "robot bulat berlampu biru, buku cerita, papan tulis mini, anak kelas 3 SD"]
+    };
+    Object.entries(EXTRA_UNIVERSAL_2).forEach(([k, [cat, titleId, moodId, lockId]]) => {
+      const stages = cat === "edu" ? GENERIC_STAGES_EDU : (cat === "adv" ? GENERIC_STAGES_ADV : (cat.startsWith("story") || cat === "tech" ? GENERIC_STAGES_STORY : GENERIC_STAGES_FOOD));
+      THEMES[k] = { cat, titleId, moodId, lockId, age: "Umum", isKids: false, scenes: stages };
+    });
+
+    const KIDS_THEMES_DATA = [
+      ["k_adv_1", "kids_adv", "1. Petualangan di Hutan Ajaib", "Fantasy Cinematic 3D", "6–10 thn"],
+      ["k_adv_2", "kids_adv", "2. Ekspedisi Dunia Bawah Laut", "Premium 3D Family Animation", "4–9 thn"],
+      ["k_adv_3", "kids_adv", "3. Tersesat di Lembah Dinosaurus", "Realistic 3D Animation", "5–10 thn"],
+      ["k_adv_4", "kids_adv", "4. Misi ke Luar Angkasa", "Fantasy Cinematic 3D", "6–10 thn"],
+      ["k_adv_5", "kids_adv", "5. Rahasia Desa Peri Kecil", "Watercolor Storybook", "3–7 thn"],
+      ["k_adv_6", "kids_adv", "6. Peta Pulau Harta Karun", "Premium 3D Family Animation", "6–10 thn"],
+      ["k_adv_7", "kids_adv", "7. Misteri Istana di Atas Awan", "Anime Kids Style", "6–10 thn"],
+      ["k_adv_8", "kids_adv", "8. Perjalanan Kereta Api Ajaib", "Premium 3D Family Animation", "4–9 thn"],
+      ["k_adv_9", "kids_adv", "9. Kota Robot Masa Depan", "Fantasy Cinematic 3D", "6–10 thn"],
+      ["k_adv_10", "kids_adv", "10. Petualangan di Negeri Pelangi", "Pastel Baby Animation", "2–5 thn"],
+      ["k_adv_11", "kids_adv", "11. Menjelajahi Puncak Gunung Es", "Fantasy Cinematic 3D", "5–10 thn"],
+      ["k_adv_12", "kids_adv", "12. Rahasia Gua Kristal Bercahaya", "Fantasy Cinematic 3D", "6–10 thn"],
+      ["k_adv_13", "kids_adv", "13. Kapal Layar Terbang Ajaib", "Claymation (Stop-Motion)", "5–9 thn"],
+      ["k_adv_14", "kids_adv", "14. Dunia Mini di Halaman Belakang", "Miniature 3D World", "4–8 thn"],
+      ["k_adv_15", "kids_adv", "15. Petualangan di Planet Permen", "3D Chibi Cartoon", "3–7 thn"],
+      ["k_edu_1", "kids_edu", "16. Belajar Mengenal Huruf A–Z", "2D Educational Cartoon", "2–5 thn"],
+      ["k_edu_2", "kids_edu", "17. Berhitung Sambil Bernyanyi", "3D Chibi Cartoon", "2–5 thn"],
+      ["k_edu_3", "kids_edu", "18. Tebak Warna di Sekitar Kita", "Pastel Baby Animation", "2–4 thn"],
+      ["k_edu_4", "kids_edu", "19. Mengenal Suara & Habitat Hewan", "Realistic 3D Animation", "2–6 thn"],
+      ["k_edu_5", "kids_edu", "20. Mengenal Buah & Sayuran Segar", "3D Food Character", "3–6 thn"],
+      ["k_edu_6", "kids_edu", "21. Belajar Bentuk Geometri Seru", "Paper Cutout Animation", "3–6 thn"],
+      ["k_edu_7", "kids_edu", "22. Daily English for Kids", "2D Educational Cartoon", "4–9 thn"],
+      ["k_edu_8", "kids_edu", "23. Belajar Penjumlahan & Pola Sederhana", "Toy Animation", "4–7 thn"],
+      ["k_edu_9", "kids_edu", "24. Cita-Citaku: Mengenal Profesi", "Premium 3D Family Animation", "4–8 thn"],
+      ["k_edu_10", "kids_edu", "25. Belajar Membaca Jam & Waktu", "2D Educational Cartoon", "5–8 thn"],
+      ["k_edu_11", "kids_edu", "26. Mengenal Planet & Tata Surya", "Fantasy Cinematic 3D", "5–10 thn"],
+      ["k_edu_12", "kids_edu", "27. Mengenal Anggota Tubuh & Fungsinya", "3D Chibi Cartoon", "3–6 thn"],
+      ["k_edu_13", "kids_edu", "28. Mengenal Alat Transportasi", "Toy Animation", "3–6 thn"],
+      ["k_edu_14", "kids_edu", "29. Belajar Membaca Suku Kata", "2D Educational Cartoon", "4–7 thn"],
+      ["k_edu_15", "kids_edu", "30. Eksperimen Sains Sederhana di Rumah", "Premium 3D Family Animation", "6–10 thn"],
+      ["k_mor_1", "kids_moral", "31. Kelinci dan Kura-Kura", "Claymation (Stop-Motion)", "3–8 thn"],
+      ["k_mor_2", "kids_moral", "32. Ikan Emas Ajaib yang Pemurah", "Watercolor Storybook", "4–8 thn"],
+      ["k_mor_3", "kids_moral", "33. Singa dan Tikus Kecil", "Premium 3D Family Animation", "3–8 thn"],
+      ["k_mor_4", "kids_moral", "34. Tiga Kata Ajaib: Tolong, Maaf, Terima Kasih", "3D Chibi Cartoon", "3–7 thn"],
+      ["k_mor_5", "kids_moral", "35. Hadiah untuk Anak yang Jujur", "Indonesian Village Cinematic", "5–10 thn"],
+      ["k_mor_6", "kids_moral", "36. Si Pemalas yang Berubah Rajin", "Paper Cutout Animation", "5–9 thn"],
+      ["k_mor_7", "kids_moral", "37. Persahabatan Tanpa Batas", "Anime Kids Style", "6–10 thn"],
+      ["k_mor_8", "kids_moral", "38. Pelajaran dari Anak yang Kikir", "Premium 3D Family Animation", "5–9 thn"],
+      ["k_mor_9", "kids_moral", "39. Burung Kecil yang Pantang Menyerah", "Realistic 3D Animation", "4–9 thn"],
+      ["k_mor_10", "kids_moral", "40. Pohon Ajaib yang Baik Hati", "Fantasy Cinematic 3D", "4–8 thn"],
+      ["k_mor_11", "kids_moral", "41. Anak Gembala dan Serigala", "Indonesian Village Cinematic", "5–9 thn"],
+      ["k_mor_12", "kids_moral", "42. Semut Pekerja dan Belalang Pemusik", "Miniature 3D World", "4–8 thn"],
+      ["k_mor_13", "kids_moral", "43. Cinta Kasih kepada Orang Tua", "Premium 3D Family Animation", "5–10 thn"],
+      ["k_mor_14", "kids_moral", "44. Kejutan Kecil untuk Ibu", "Watercolor Storybook", "4–9 thn"],
+      ["k_mor_15", "kids_moral", "45. Dongeng Nusantara: Bawang Merah & Putih", "Indonesian Village Cinematic", "6–10 thn"],
+      ["k_ani_1", "kids_animal", "46. Seharian Bersama Bayi Panda", "3D Chibi Cartoon", "2–6 thn"],
+      ["k_ani_2", "kids_animal", "47. Gajah Kecil yang Suka Bermain Air", "Pastel Baby Animation", "2–5 thn"],
+      ["k_ani_3", "kids_animal", "48. Kucing Koki Membuka Restoran", "3D Chibi Cartoon", "4–9 thn"],
+      ["k_ani_4", "kids_animal", "49. Pagi Hari di Kandang Ayam Desa", "Indonesian Village Cinematic", "3–7 thn"],
+      ["k_ani_5", "kids_animal", "50. Bebek Kecil Mencari Induknya", "Watercolor Storybook", "2–6 thn"],
+      ["k_ani_6", "kids_animal", "51. Piknik Keluarga Kelinci", "Claymation (Stop-Motion)", "3–7 thn"],
+      ["k_ani_7", "kids_animal", "52. Petualangan Anak Kambing di Bukit", "Indonesian Village Cinematic", "3–7 thn"],
+      ["k_ani_8", "kids_animal", "53. Tingkah Lucu Kucing dan Anjing", "3D Chibi Cartoon", "3–9 thn"],
+      ["k_ani_9", "kids_animal", "54. Lebah Kecil dan Taman Bunga", "Realistic 3D Animation", "4–8 thn"],
+      ["k_ani_10", "kids_animal", "55. Kehidupan Rahasia Dunia Serangga", "Miniature 3D World", "5–9 thn"],
+      ["k_ani_11", "kids_animal", "56. Belajar Beternak di Peternakan Ramah", "Premium 3D Family Animation", "4–8 thn"],
+      ["k_ani_12", "kids_animal", "57. Elang Muda Belajar Terbang", "Realistic 3D Animation", "6–10 thn"],
+      ["k_ani_13", "kids_animal", "58. Penyu Kecil Menjaga Kebersihan Laut", "Realistic 3D Animation", "5–10 thn"],
+      ["k_ani_14", "kids_animal", "59. Musyawarah Hewan di Hutan", "Paper Cutout Animation", "4–8 thn"],
+      ["k_ani_15", "kids_animal", "60. Keluarga Beruang Menyambut Musim Semi", "Watercolor Storybook", "3–7 thn"],
+      ["k_day_1", "kids_daily", "61. Hari Pertama Masuk Sekolah", "Premium 3D Family Animation", "3–7 thn"],
+      ["k_day_2", "kids_daily", "62. Permainan Tradisional Bersama Teman", "Indonesian Village Cinematic", "5–10 thn"],
+      ["k_day_3", "kids_daily", "63. Serunya Membantu Ibu di Dapur", "Premium 3D Family Animation", "4–8 thn"],
+      ["k_day_4", "kids_daily", "64. Gerakan Menanam Pohon Bersama", "Indonesian Village Cinematic", "5–10 thn"],
+      ["k_day_5", "kids_daily", "65. Rutinitas Pagi: Bangun & Rapikan Kasur", "3D Chibi Cartoon", "2–6 thn"],
+      ["k_day_6", "kids_daily", "66. Ayo Rajin Menggosok Gigi", "2D Educational Cartoon", "2–6 thn"],
+      ["k_day_7", "kids_daily", "67. Piring Sehat: Isi Piringku", "3D Food Character", "3–7 thn"],
+      ["k_day_8", "kids_daily", "68. Disiplin Waktu & Rajin Menabung", "Premium 3D Family Animation", "5–9 thn"],
+      ["k_day_9", "kids_daily", "69. Bersepeda Sore Mengelilingi Sawah", "Indonesian Village Cinematic", "5–10 thn"],
+      ["k_day_10", "kids_daily", "70. Liburan Ceria di Pantai", "Premium 3D Family Animation", "4–9 thn"],
+      ["k_day_11", "kids_daily", "71. Membantu Ayah Berkebun di Halaman", "Realistic 3D Animation", "4–8 thn"],
+      ["k_day_12", "kids_daily", "72. Pahlawan Kebersihan: Pilah Sampah", "2D Educational Cartoon", "4–9 thn"],
+      ["k_day_13", "kids_daily", "73. Belajar Antre dan Berbagi Mainan", "Toy Animation", "3–7 thn"],
+      ["k_day_14", "kids_daily", "74. Petualangan Membaca di Perpustakaan", "Anime Kids Style", "5–10 thn"],
+      ["k_day_15", "kids_daily", "75. Akhir Pekan di Rumah Nenek", "Indonesian Village Cinematic", "4–10 thn"],
+      ["k_isl_1", "kids_islamic", "76. Semangat Belajar Mengaji Iqra", "Islamic 3D Animation", "4–8 thn"],
+      ["k_isl_2", "kids_islamic", "77. Panduan Salat Subuh yang Menyenangkan", "Islamic 3D Animation", "5–9 thn"],
+      ["k_isl_3", "kids_islamic", "78. Indahnya Ramadan Pertamaku", "Islamic 3D Animation", "5–10 thn"],
+      ["k_isl_4", "kids_islamic", "79. Berkah Sedekah & Berbagi Makanan", "Indonesian Village Cinematic", "4–9 thn"],
+      ["k_isl_5", "kids_islamic", "80. Kisah Teladan Nabi Nuh & Kapal Besar", "Fantasy Cinematic 3D", "5–10 thn"],
+      ["k_isl_6", "kids_islamic", "81. Belajar Mengenal 5 Rukun Islam", "Paper Cutout Animation", "4–8 thn"],
+      ["k_isl_7", "kids_islamic", "82. Doa Sehari-Hari Sebelum & Sesudah Tidur", "Pastel Baby Animation", "2–6 thn"],
+      ["k_isl_8", "kids_islamic", "83. Adab Bicara Lembut kepada Orang Tua", "Islamic 3D Animation", "4–9 thn"],
+      ["k_isl_9", "kids_islamic", "84. Adab Makan dan Minum yang Baik", "3D Chibi Cartoon", "3–7 thn"],
+      ["k_isl_10", "kids_islamic", "85. Kisah Kejujuran Nabi Muhammad (Al-Amin)", "Islamic 3D Animation", "6–10 thn"],
+      ["k_isl_11", "kids_islamic", "86. Petualangan Si Anak Saleh Menjaga Amanah", "Islamic 3D Animation", "5–10 thn"],
+      ["k_isl_12", "kids_islamic", "87. Mengenal Bagian-Bagian Masjid", "Islamic 3D Animation", "5–10 thn"],
+      ["k_isl_13", "kids_islamic", "88. Kisah Persahabatan Santri Cilik", "Indonesian Village Cinematic", "6–10 thn"],
+      ["k_isl_14", "kids_islamic", "89. Urutan Wudu yang Benar & Bersih", "2D Educational Cartoon", "4–8 thn"],
+      ["k_isl_15", "kids_islamic", "90. Indahnya Mengucapkan Salam", "Islamic 3D Animation", "3–7 thn"],
+      ["k_com_1", "kids_comedy", "91. Rapat Rahasia Sayuran di Kulkas", "3D Food Character", "4–9 thn"],
+      ["k_com_2", "kids_comedy", "92. Aksi Kocak Buah-Buahan Berjoget", "3D Food Character", "2–6 thn"],
+      ["k_com_3", "kids_comedy", "93. Robot Kecil yang Hobi Menari", "3D Chibi Cartoon", "3–8 thn"],
+      ["k_com_4", "kids_comedy", "94. Monster Berbulu yang Ternyata Penakut", "Claymation (Stop-Motion)", "4–9 thn"],
+      ["k_com_5", "kids_comedy", "95. Kucing Oren Jadi Guru Kelas", "Anime Kids Style", "6–10 thn"],
+      ["k_com_6", "kids_comedy", "96. Ayam Jago yang Ingin Terbang ke Bulan", "3D Chibi Cartoon", "4–8 thn"],
+      ["k_com_7", "kids_comedy", "97. Balapan Mobil Miniatur di Ruang Tamu", "Toy Animation", "4–9 thn"],
+      ["k_com_8", "kids_comedy", "98. Si Es Krim yang Kabur dari Matahari", "3D Food Character", "3–7 thn"],
+      ["k_com_9", "kids_comedy", "99. Misteri Sepatu Ajaib yang Suka Melompat", "Miniature 3D World", "4–8 thn"],
+      ["k_com_10", "kids_comedy", "100. Malam Rahasia Saat Mainan Hidup", "Toy Animation", "5–10 thn"]
+    ];
+
+    Object.entries(EXTRA_UNIVERSAL).forEach(([k, [cat, titleId, moodId, lockId]]) => {
+      const stages = cat === "edu" ? GENERIC_STAGES_EDU : (cat === "adv" ? GENERIC_STAGES_ADV : (cat.startsWith("story") || cat === "tech" ? GENERIC_STAGES_STORY : GENERIC_STAGES_FOOD));
+      THEMES[k] = { cat, titleId, moodId, lockId, age: "Umum", isKids: false, scenes: stages };
+    });
+    KIDS_THEMES_DATA.forEach(([k, cat, titleId, style, age]) => {
+      const stages = cat === "kids_edu" ? GENERIC_STAGES_EDU : (cat === "kids_adv" ? GENERIC_STAGES_ADV : (cat === "kids_islamic" ? GENERIC_STAGES_ISLAMIC : GENERIC_STAGES_STORY));
+      const moodId = cat === "kids_islamic" ? "hangat, damai, penuh berkah dan cahaya lembut" : (cat === "kids_comedy" ? "ceria, penuh warna, kocak, dan ramah anak" : "cerah, hangat, imajinatif, dan menyenangkan untuk anak");
+      const lockId = `karakter utama anak-anak ramah & ekspresif sesuai tema "${titleId.replace(/^\d+\.\s*/, '')}", warna pakaian cerah konsisten, lingkungan aman dan rapi`;
+      THEMES[k] = { cat, titleId, moodId, lockId, customStyle: style, age, isKids: true, scenes: stages };
+    });
+
+    const CAT_GROUP_LABELS = {
+      horror: "👻 Horor & Folklore Misteri (3)",
+      kids_adv: "🧭 A. Petualangan Anak-Anak (1–15)",
+      kids_edu: "📚 B. Edukasi Anak-Anak (16–30)",
+      kids_moral: "📖 C. Dongeng & Cerita Moral (31–45)",
+      kids_animal: "🐾 D. Hewan & Kehidupan Alam (46–60)",
+      kids_daily: "🏡 E. Kehidupan Sehari-hari Anak (61–75)",
+      kids_islamic: "🌙 F. Islami untuk Anak-Anak (76–90)",
+      kids_comedy: "😂 G. Komedi & Hiburan Anak (91–100)",
+      food_jp: "🍜 Kuliner Jepang (Universal)",
+      food_id: "🌶️ Kuliner Nusantara & Lombok",
+      edu: "🔬 Edukasi & Sains Umum",
+      adv: "🗺️ Petualangan & Fantasi Umum",
+      story_calm: "🎭 Cerita Rakyat & Kehidupan",
+      story_action: "🥋 Aksi & Silat",
+      story_comedy: "☕ Sketsa Komedi",
+      tech: "💻 Teknologi & AI"
+    };
+
+    let mode = "auto", outputTab = "cards", customChars = [];
+    try { customChars = JSON.parse(localStorage.getItem("customCharsV6") || "[]"); } catch (e) {}
+    let currentScenes = [], currentMasterPrompt = "", currentCharSheet = "", currentMetaPack = "", currentFullOutput = "", currentHandoff = "";
+    let historyItems = [];
+    try { historyItems = JSON.parse(localStorage.getItem("storyboardHistoryV5") || "[]"); } catch (e) {}
+
+    function init() {
+      try { const k = localStorage.getItem("geminiApiKey"); if (k) document.getElementById("apiKey").value = k; } catch (e) {}
+      ["speaker3", "speaker4"].forEach(id => { document.getElementById(id).innerHTML = document.getElementById("speaker2").innerHTML; });
+      document.getElementById("speaker3").value = "Dewasa Laki-laki (31–45 tahun), suara kebapakan dan hangat";
+      document.getElementById("speaker4").value = "Nenek / Lansia Perempuan (65+ tahun), suara lembut, pelan, penuh kasih sayang";
+      renderSeriesChips();
+      renderHorrorChips();
+      renderCharLibrary();
+      filterThemeOptions();
+      renderHistory();
+      const firstKey = "horor_kotak_makan";
+      document.getElementById("themeSelect").value = firstKey;
+      applySmartPreset(firstKey);
+      loadThemeToManual(firstKey);
+      handleGenerate();
+    }
+
+    function renderSeriesChips() {
+      document.getElementById("seriesChips").innerHTML = KIDS_SERIES.map(s => `
+        <button onclick="applySeries('${s.id}')" title="${escapeHtml(s.desc)}" class="chip-btn px-2.5 py-1.5 text-[11px] font-semibold rounded-xl bg-slate-950 hover:bg-sky-500/20 text-sky-200 border border-slate-700 hover:border-sky-400/60">
+          ${escapeHtml(s.name)}
+        </button>
+      `).join("");
+    }
+
+    function renderHorrorChips() {
+      document.getElementById("horrorChips").innerHTML = HORROR_PRESETS.map(h => `
+        <button onclick="applyHorrorPreset('${h.id}')" title="${escapeHtml(h.desc)}" class="chip-btn px-2.5 py-1.5 text-[11px] font-semibold rounded-xl bg-slate-950 hover:bg-rose-500/20 text-rose-200 border border-rose-500/30 hover:border-rose-400/70">
+          ${escapeHtml(h.name)}
+        </button>
+      `).join("");
+    }
+
+    function applyHorrorPreset(id) {
+      const h = HORROR_PRESETS.find(x => x.id === id); if (!h) return;
+      document.getElementById("categoryFilter").value = "all"; document.getElementById("themeSearch").value = ""; filterThemeOptions();
+      document.getElementById("manualThemeToggle").checked = false; document.getElementById("manualStyleToggle").checked = false;
+      toggleManualTheme(); toggleManualStyle();
+      document.getElementById("themeSelect").value = h.theme;
+      document.getElementById("styleSelect").value = h.style;
+      document.getElementById("audioMode").value = "monolog";
+      document.getElementById("monologLength").value = "medium";
+      document.getElementById("voiceTone").value = "pelan, tegang, berbisik mencekam penuh misteri";
+      document.getElementById("durationSelect").value = "8";
+      document.getElementById("speakerSettings").classList.remove("hidden");
+      document.getElementById("speaker2Wrap").classList.add("hidden");
+      loadThemeToManual(h.theme);
+      handleGenerate();
+      showToast(`Preset Horor "${h.name}" aktif!`);
+    }
+
+    function applySeries(id) {
+      const s = KIDS_SERIES.find(x => x.id === id); if (!s) return;
+      document.getElementById("categoryFilter").value = "all"; document.getElementById("themeSearch").value = ""; filterThemeOptions();
+      document.getElementById("manualThemeToggle").checked = false; document.getElementById("manualStyleToggle").checked = false;
+      toggleManualTheme(); toggleManualStyle();
+      document.getElementById("themeSelect").value = s.theme;
+      document.getElementById("styleSelect").value = s.style;
+      document.getElementById("audioMode").value = s.audio;
+      document.getElementById("voiceTone").value = s.tone;
+      if (s.spk1) document.getElementById("speaker1").value = s.spk1;
+      if (s.spk2) document.getElementById("speaker2").value = s.spk2;
+      document.getElementById("speakerSettings").classList.toggle("hidden", s.audio === "asmr");
+      document.getElementById("speaker2Wrap").classList.toggle("hidden", s.audio !== "dialog");
+      loadThemeToManual(s.theme);
+      document.getElementById("mLock").value = s.lock;
+      if (THEMES[s.theme]) THEMES[s.theme].tempLock = s.lock;
+      handleGenerate();
+      showToast(`Preset serial "${s.name}" diterapkan!`);
+    }
+
+    function filterThemeOptions() {
+      const q = (document.getElementById("themeSearch").value || "").toLowerCase().trim();
+      const catF = document.getElementById("categoryFilter").value;
+      const sel = document.getElementById("themeSelect"), prevVal = sel.value;
+      const groups = {}; let count = 0;
+
+      Object.entries(THEMES).forEach(([k, t]) => {
+        if (q && !t.titleId.toLowerCase().includes(q) && !t.cat.toLowerCase().includes(q)) return;
+        if (catF === "kids_only" && !t.isKids) return;
+        if (catF === "universal_only" && t.isKids) return;
+        if (catF === "food" && !t.cat.startsWith("food")) return;
+        if (catF === "story" && !t.cat.startsWith("story") && t.cat !== "tech") return;
+        if (!["all", "kids_only", "universal_only", "food", "story"].includes(catF) && t.cat !== catF) return;
+        if (!groups[t.cat]) groups[t.cat] = [];
+        groups[t.cat].push({ key: k, ...t }); count++;
+      });
+
+      document.getElementById("themeCountLabel").textContent = count;
+      sel.innerHTML = count ? Object.entries(groups).map(([cat, items]) => `
+        <optgroup label="${escapeHtml(CAT_GROUP_LABELS[cat] || cat)}">
+          ${items.map(item => `<option value="${item.key}">${escapeHtml(item.titleId)}${item.isKids ? ` (${item.age})` : ""}</option>`).join("")}
+        </optgroup>
+      `).join("") : `<option value="">-- Tidak ada tema yang cocok --</option>`;
+      if (prevVal && [...sel.options].some(o => o.value === prevVal)) sel.value = prevVal;
+    }
+
+    function getGenreCameraKey(cat) {
+      if (cat === "horror") return "horror";
+      if (!cat) return "story_calm";
+      if (cat.startsWith("food")) return "food";
+      if (cat === "kids_edu" || cat === "edu") return "edu";
+      if (cat === "kids_adv" || cat === "adv") return "adv";
+      if (cat === "kids_comedy") return "story_comedy";
+      return GENRE_CAMERA[cat] ? cat : "story_calm";
+    }
+
+    function applySmartPreset(themeKey) {
+      if (!document.getElementById("autoPresetToggle").checked) return;
+      const t = THEMES[themeKey], p = t && CATEGORY_PRESETS[t.cat]; if (!p) return;
+      const styleVal = t.customStyle || p.style;
+      if (!document.getElementById("manualStyleToggle").checked) {
+        const sEl = document.getElementById("styleSelect");
+        if ([...sEl.options].some(o => o.value === styleVal)) sEl.value = styleVal;
+      }
+      document.getElementById("audioMode").value = p.audio;
+      document.getElementById("voiceTone").value = p.tone;
+      document.getElementById("promptStyleSelect").value = p.promptStyle;
+      if (p.speaker1) document.getElementById("speaker1").value = p.speaker1;
+      if (p.speaker2) document.getElementById("speaker2").value = p.speaker2;
+      document.getElementById("speakerSettings").classList.toggle("hidden", p.audio === "asmr");
+      document.getElementById("speaker2Wrap").classList.toggle("hidden", p.audio !== "dialog");
+      document.getElementById("presetBanner").innerHTML = `✅ <strong>Smart Preset (${p.label}${t.isKids ? ` • ${t.age}` : ""}):</strong> Gaya = <em>${styleVal.split('(')[0].trim()}</em> • Audio = <em>${p.audio}</em>`;
+    }
+
+    function speechWordBudget(dur, tone) {
+      let w = 0;
+      while (w < 300 && estimateSpeechSecondsByTone(Array(w + 1).fill("kata").join(" "), tone) <= dur) w++;
+      return w;
+    }
+    function trimWords(text, max) {
+      const t = String(text || "").trim(), words = t.split(/\s+/);
+      if (words.length <= max) return t;
+      const head = words.slice(0, Math.max(1, max));
+      const conj = /^(dan|tapi|karena|saat|lalu|sehingga|yang|dengan|sambil|atau|sebelum|setelah|ketika|padahal|seolah|seperti|untuk)$/i;
+      let keep = 0;
+      // 1) potong setelah koma terakhir (jeda klausa alami)
+      for (let i = head.length; i >= 2; i--) if (/,$/.test(head[i - 1])) { keep = i; break; }
+      // 2) jika tidak ada koma, potong sebelum kata sambung terakhir
+      if (!keep) for (let i = head.length - 1; i >= 2; i--) if (conj.test(head[i])) { keep = i; break; }
+      // 3) terpaksa: ambil kata sebanyak batas
+      if (!keep) keep = head.length;
+      return head.slice(0, keep).join(" ").replace(/[,;:.]+$/, "") + ".";
+    }
+    function monologWordBudget() {
+      const d = parseInt(document.getElementById("durationSelect").value, 10) || 8;
+      return speechWordBudget(d, document.getElementById("voiceTone").value);
+    }
+    function fitToBudget(sents) {
+      const max = monologWordBudget(), out = []; let n = 0;
+      for (const s of sents) {
+        const t = s.trim(), w = t.split(/\s+/).length;
+        if (out.length && n + w > max) break;
+        if (!out.length && w > max) return trimWords(t, max);
+        out.push(t); n += w;
+      }
+      return out.join(" ");
+    }
+    function updateMonologHint() {
+      const el = document.getElementById("monologHint"); if (!el) return;
+      const d = parseInt(document.getElementById("durationSelect").value, 10) || 8;
+      el.textContent = `Target ±${monologWordBudget()} kata untuk klip ${d} detik. Narasi lebih panjang dipangkas otomatis, kecuali pilihan Penuh.`;
+    }
+    function formatMonologByLength(rawMono, idx, total, lenMode) {
+      const sents = String(rawMono || "").match(/[^.!?]+[.!?]+/g) || [String(rawMono || "")];
+      if (lenMode === "short") return fitToBudget(sents.slice(0, 1));
+      if (lenMode === "medium") return fitToBudget(sents.slice(0, 2));
+      if (lenMode === "long") return fitToBudget(sents.slice(0, 3));
+      // Teks monolog saja: tanda [jeda] tidak lagi ikut terucap oleh TTS/Veo
+      return rawMono.trim();
+    }
+
+    function getDialogSpeakers() {
+      const n = parseInt(document.getElementById("dialogCountSelect").value, 10) || 2;
+      return ["speaker1", "speaker2", "speaker3", "speaker4"].slice(0, n).map(id => document.getElementById(id).value);
+    }
+    function buildDialogLines(dial, speakers) {
+      const n = speakers.length, names = speakers.map(s => s.split(" (")[0]);
+      const fillers = ["Iya, aku setuju!", "Ayo kita lanjut pelan-pelan.", "Wah, seru sekali!", "Hati-hati ya, semuanya."];
+      const lines = (dial || []).map(l => l.replace(/^P\d:\s*/, "").replace(/^"|"$/g, "").trim());
+      let k = 0;
+      while (lines.length < n) lines.push(fillers[k++ % fillers.length]);
+      const dur = parseInt(document.getElementById("durationSelect").value, 10) || 8;
+      const per = Math.max(2, Math.floor(speechWordBudget(dur, document.getElementById("voiceTone").value) / n));
+      // baris yang kepanjangan diganti kalimat pendek yang utuh (bukan dipotong di tengah kalimat)
+      const shorts = ["Iya!", "Setuju!", "Ayo lanjut.", "Hati-hati ya.", "Lihat itu!", "Wah, seru!", "Tunggu dulu."];
+      let si = 0;
+      const fitted = lines.map(t => (t.split(/\s+/).length <= per ? t : shorts[si++ % shorts.length]));
+      return fitted.map((t, i) => `${names[i % n]}: "${t}"`).join("\n");
+    }
+    function updateSpeakerVisibility() {
+      const isD = document.getElementById("audioMode").value === "dialog";
+      const n = parseInt(document.getElementById("dialogCountSelect").value, 10) || 2;
+      document.getElementById("dialogMoreWrap").classList.toggle("hidden", !isD);
+      document.getElementById("speaker3Wrap").classList.toggle("hidden", !isD || n < 3);
+      document.getElementById("speaker4Wrap").classList.toggle("hidden", !isD || n < 4);
+    }
+    function getSceneCount() { return parseInt(document.getElementById("sceneCountSelect").value, 10) || 6; }
+    function onSceneCountChange() { loadThemeToManual(document.getElementById("themeSelect").value); if (mode === "auto") handleGenerate(); }
+    function onAudioModeChange() {
+      const am = document.getElementById("audioMode").value;
+      document.getElementById("speakerSettings").classList.toggle("hidden", am === "asmr");
+      document.getElementById("speaker2Wrap").classList.toggle("hidden", am !== "dialog");
+      loadThemeToManual(document.getElementById("themeSelect").value);
+      if (mode === "auto") handleGenerate();
+    }
+    function switchMode(newMode) {
+      mode = newMode; const isManual = mode === "manual";
+      document.getElementById("manualEditor").classList.toggle("hidden", !isManual);
+      document.getElementById("tabAuto").className = isManual ? "flex-1 py-2 text-xs font-bold rounded-xl text-slate-400 hover:text-white transition" : "flex-1 py-2 text-xs font-bold rounded-xl bg-amber-500 text-slate-950 transition";
+      document.getElementById("tabManual").className = isManual ? "flex-1 py-2 text-xs font-bold rounded-xl bg-amber-500 text-slate-950 transition" : "flex-1 py-2 text-xs font-bold rounded-xl text-slate-400 hover:text-white transition";
+    }
+    function toggleCharForm() { document.getElementById("charForm").classList.toggle("hidden"); }
+    function saveCustomChar() {
+      const name = document.getElementById("cName").value.trim(), age = document.getElementById("cAge").value.trim(), desc = document.getElementById("cDesc").value.trim();
+      if (!name || !desc) { showToast("Nama dan ciri karakter wajib diisi!"); return; }
+      customChars.unshift({ id: Date.now(), name, age, desc, full: `${name}${age ? ` (${age})` : ""}, ${desc}` });
+      customChars = customChars.slice(0, 12);
+      try { localStorage.setItem("customCharsV6", JSON.stringify(customChars)); } catch (e) {}
+      document.getElementById("cName").value = document.getElementById("cAge").value = document.getElementById("cDesc").value = "";
+      document.getElementById("charForm").classList.add("hidden");
+      renderCharLibrary(); applyCustomChar(0); showToast(`Karakter "${name}" disimpan!`);
+    }
+    function renderCharLibrary() {
+      const el = document.getElementById("charLibraryList");
+      if (!customChars.length) { el.innerHTML = `<span class="text-slate-500 italic">Belum ada karakter tersimpan.</span>`; return; }
+      el.innerHTML = customChars.map((c, i) => `<div class="inline-flex items-center gap-1 rounded-lg bg-slate-900 border border-purple-500/40 px-2 py-1"><button onclick="applyCustomChar(${i})" class="text-purple-200 hover:text-white font-semibold">${escapeHtml(c.name)}</button><button onclick="deleteCustomChar(${i})" class="text-slate-500 hover:text-rose-400 text-[10px]">✕</button></div>`).join("");
+    }
+    function applyCustomChar(i) {
+      const c = customChars[i]; if (!c) return;
+      document.getElementById("mLock").value = c.full;
+      const selKey = document.getElementById("themeSelect").value;
+      if (THEMES[selKey]) THEMES[selKey].tempLock = c.full;
+      document.getElementById("activeCharBadge").textContent = `Karakter aktif: ${c.name}`;
+      handleGenerate();
+    }
+    function deleteCustomChar(i) { customChars.splice(i, 1); try { localStorage.setItem("customCharsV6", JSON.stringify(customChars)); } catch (e) {} renderCharLibrary(); }
+    function toggleI2V() { document.getElementById("i2vWrap").classList.toggle("hidden", !document.getElementById("i2vToggle").checked); handleGenerate(); }
+    function moveSceneOrder(idx, dir) {
+      const target = idx + dir; if (target < 0 || target >= currentScenes.length) return;
+      [currentScenes[idx], currentScenes[target]] = [currentScenes[target], currentScenes[idx]];
+      currentFullOutput = [currentMasterPrompt, currentCharSheet, ...currentScenes, currentMetaPack].filter(Boolean).join("\n\n");
+      refreshOutputView(); showToast("Urutan scene diperbarui!");
+    }
+    function toggleManualTheme() { const c = document.getElementById("manualThemeToggle").checked; document.getElementById("manualThemeInput").classList.toggle("hidden", !c); document.getElementById("themeSelect").classList.toggle("hidden", c); }
+    function toggleManualStyle() { const c = document.getElementById("manualStyleToggle").checked; document.getElementById("manualStyleInput").classList.toggle("hidden", !c); document.getElementById("styleSelect").classList.toggle("hidden", c); }
+    function onThemeChange() { const k = document.getElementById("themeSelect").value; if (!k) return; applySmartPreset(k); loadThemeToManual(k); if (mode === "auto") handleGenerate(); }
+    function getScenesForCount(themeObj, count) {
+      const all = themeObj.scenes; if (count === all.length) return all;
+      const picked = []; for (let i = 0; i < count; i++) picked.push(all[count === 1 ? 0 : Math.round((i * (all.length - 1)) / (count - 1))]);
+      return picked;
+    }
+    function loadThemeToManual(key) {
+      const t = THEMES[key]; if (!t) return;
+      const count = getSceneCount(), scenes = getScenesForCount(t, count), am = document.getElementById("audioMode").value, lenMode = document.getElementById("monologLength").value;
+      const voiceTone = document.getElementById("voiceTone").value;
+      document.getElementById("mMood").value = t.moodId;
+      document.getElementById("mLock").value = t.tempLock || t.lockId;
+      document.getElementById("manualScenesContainer").innerHTML = scenes.map((s, idx) => {
+        const defDlg = am === "monolog" ? formatMonologByLength(s.mono, idx, count, lenMode) : (am === "dialog" ? buildDialogLines(s.dial, getDialogSpeakers()) : "");
+        const est = estimateSpeechSecondsByTone(defDlg, voiceTone);
+        return `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5"><span class="text-xs font-bold text-amber-300">Scene ${idx + 1}</span><input id="msTitle${idx}" value="${escapeHtml(s.t)}" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-sm" /><textarea id="msActions${idx}" rows="3" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs">${escapeHtml(s.a)}</textarea><textarea id="msAudio${idx}" rows="2" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs">${escapeHtml(s.au)}</textarea><div class="space-y-1 ${am === 'asmr' ? 'hidden' : ''}"><div class="flex justify-between text-[10px] text-emerald-300"><span>Dialog / Narasi Scene ${idx + 1}</span><span id="msDurHint${idx}">~${est}d → saran ${suggestSceneDuration(est)}d</span></div><textarea id="msDialog${idx}" rows="3" oninput="updateManualDurHint(${idx})" class="w-full bg-slate-950 border border-emerald-700/60 rounded-xl px-3 py-2 text-xs">${escapeHtml(defDlg)}</textarea></div></div>`;
+      }).join("");
+    }
+    function renderCopyButtons(count) {
+      document.getElementById("sceneCopyButtons").innerHTML = Array.from({ length: count }, (_, i) => `
+        <div class="flex gap-1">
+          <button onclick="copyScene(${i})" class="flex-1 py-2 text-xs font-semibold rounded-l-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">📋 Scene ${i + 1}</button>
+          <button onclick="copyMasterPlusScene(${i})" class="px-2.5 py-2 text-[11px] font-bold rounded-r-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition">+ Master</button>
+        </div>
+      `).join("");
+    }
+    function getSelectedStyle() {
+      return document.getElementById("manualStyleToggle").checked ? (document.getElementById("manualStyleInput").value.trim() || "Premium 3D Family Animation") : document.getElementById("styleSelect").value;
+    }
+    function saveApiKey() { try { localStorage.setItem("geminiApiKey", document.getElementById("apiKey").value.trim()); showToast("API Key disimpan!"); } catch (e) {} }
+
+    function buildCharacterSheet(opts) {
+      const { title, style, lock, lang, age, negPrompt } = opts;
+      return `=== CHARACTER SHEET 5 SUDUT ===\nProyek: ${title} | Target Usia: ${age}\nPrompt Gambar: Turnaround sheet bergaya ${style}, latar netral bersih, 5 sudut identik: depan, 3/4, samping, belakang, dan 4 ekspresi. Detail: ${lock}.\nNegative Prompt: ${negPrompt}.`;
+    }
+    function buildMetaPack(opts) {
+      const { title, style, aspect, age, negPrompt, totalScenes, dur } = opts;
+      const clean = title.replace(/^\d+\.\s*/, "");
+      return `=== PAKET YOUTUBE, BGM & THUMBNAIL ===\nJudul (SEO): ${clean} (${age})\nDeskripsi: "${clean}" bergaya ${style} (±${opts.totalSec || totalScenes * parseInt(dur, 10)} detik, ${aspect}).\nPrompt Thumbnail: Eye-catching thumbnail in ${style}, focal subject related to "${clean}", dramatic lighting, crisp depth of field.\nNegative: ${negPrompt}.`;
+    }
+    function buildMasterPrompt(opts) {
+      const { title, style, mood, lock, propAnchor, aspect, lang, audioMode, voiceTone, speaker1, speaker2, lockFace, lockVoice, totalScenes, age, negPrompt } = opts;
+      const natLock = formatLockNatural(lock, lang);
+      const voiceLine = audioMode === "asmr" ? "ASMR / foley murni." : (audioMode === "monolog" ? `VOICE LOCK: ${speaker1}, nada ${voiceTone}.` : `VOICE LOCK: ${(opts.speakers && opts.speakers.length ? opts.speakers : [speaker1, speaker2]).join(", ")}, nada ${voiceTone}.`);
+      return `=== MASTER PROMPT (DIRECTOR'S BIBLE & CONTINUITY LOCK) ===\nProyek: ${title} | Target Usia: ${age} | Rasio: ${aspect}\nArahan Visual: ${style} | Suasana: ${mood}\nProp Anchor: ${propAnchor}\nAlur Berantai: ${totalScenes} scene menyambung (Scene 1 -> Scene ${totalScenes}) dengan Last-Frame Handoff.\nAturan Produksi: tiap klip ${opts.dur} detik; frame awal scene N = frame akhir scene N-1; karakter, pakaian, dan prop identik di semua scene; rasio ${aspect} tetap; tanpa perubahan waktu atau cuaca mendadak kecuali tertulis.\n${lockFace ? "STRICT LOCK" : "LOCK"}: ${natLock}\n${lockVoice ? voiceLine : "Audio bebas."}\nNegative Prompt: ${negPrompt}.\n===============================================================`;
+    }
+    function formatScenePrompt(s, idx, opts) {
+      const { style, mood, lock, propAnchor, dur, aspect, lang, audioMode, voiceTone, speaker1, speaker2, promptStyle, lockFace, lockVoice, totalScenes, cat, negPrompt, prevTitle, realism } = opts;
+      const horror = isHorrorContext(cat, style);
+      const cam = GENRE_CAMERA[getGenreCameraKey(cat)][lang === "en" ? "en" : "id"][idx % 6];
+      const beat = getStoryBeat(idx, totalScenes, lang, horror);
+      const opt = realism ? OPTICS_NOTES[idx % OPTICS_NOTES.length] : "natural lens";
+      const prevEnd = opts.prevAction ? String(opts.prevAction).replace(/\s+/g, " ").trim() : "";
+      const handoff = idx === 0 ? "Establish anchor frame." : `FRAME AWAL = FRAME AKHIR Scene ${idx} ("${prevTitle}"). Kondisi akhir Scene ${idx}: ${prevEnd} Pertahankan posisi ${propAnchor} di posisi terakhir, arah cahaya yang sama, dan sound bridge dari adegan sebelumnya.`;
+      const autoSync = document.getElementById("autoSyncSceneToggle")?.checked;
+      const estSec = estimateSpeechSecondsByTone(s.dlg, voiceTone);
+      const syncedDur = (autoSync && audioMode !== "asmr" && s.dlg) ? suggestSceneDuration(estSec) : parseInt(dur, 10);
+      const syncedAction = autoSync ? syncActionToDialogue(s.a, s.dlg, audioMode, lang) : s.a;
+      const i2vOn = document.getElementById("i2vToggle")?.checked;
+      const i2vRef = document.getElementById("i2vRefDesc")?.value.trim();
+      const i2vMot = document.getElementById("i2vMotion")?.value || "";
+      const i2vLine = i2vOn ? `\n[I2V] ${idx === 0 ? `Gambar awal: ${i2vRef || propAnchor}` : `Gambar awal = FRAME TERAKHIR klip Scene ${idx} (ambil frame detik terakhir)`} | Gerak: ${i2vMot}.` : "";
+      const bilingualLine = (document.getElementById("bilingualToggle")?.checked && audioMode !== "asmr" && s.dlg) ? `\n[SUBTITLE] Narasi tetap Bahasa Indonesia; tampilkan subtitle Inggris dengan terjemahan natural sesuai ritme bicara.` : "";
+      const syncTag = (autoSync && audioMode !== "asmr" && s.dlg) ? ` • Auto-Sync ~${estSec}d` : "";
+      let soundLine = audioMode === "asmr" ? `Lapisan suara: ${s.au}` : (audioMode === "monolog" ? `Monolog (~${estSec}d baca, ${speaker1}, ${voiceTone}${lockVoice ? ", VOICE LOCK" : ""}): "${s.dlg}"` : `Dialog (${voiceTone}${lockVoice ? ", VOICE LOCK" : ""}):\n${s.dlg}`);
+
+      const STYLE_CUE = {
+        cinematic: "Gerak kamera puitis dan mengalir, cahaya berjiwa.",
+        edu_story: "Visual edukatif jelas: satu konsep utama per scene, objek penting selalu terlihat.",
+        asmr_sensory: "Fokus makro close-up pada tekstur, uap, dan suara renyah sebagai pusat scene.",
+        documentary: "Gaya dokumenter fotorealistik, kamera handheld natural, tanpa efek berlebihan.",
+        epic_action: "Kamera dinamis aktif, tracking cepat mengikuti aksi, energi tinggi."
+      }[promptStyle] || "";
+      if (promptStyle === "storyboard") {
+        return `🎬 Scene ${idx + 1} – ${s.t} [${beat.name}] (${syncedDur}d, ${aspect}${syncTag})\nContinuity: ${handoff}\nVisual: ${style} | Optics: ${opt}\nKamera: ${cam}\nAksi: ${syncedAction}\n${soundLine}\nNegative: ${negPrompt}.${i2vLine}${bilingualLine}`;
+      }
+      return `🎬 Scene ${idx + 1} – ${s.t} [${beat.name}] (${syncedDur}d, ${aspect}${syncTag})\n${handoff} Dalam gaya ${style} (${mood}), ${beat.light}. ${opt}. ${cam}. ${STYLE_CUE} ${syncedAction} ${soundLine} Negative: ${negPrompt}.${i2vLine}${bilingualLine}`;
+    }
+
+    async function handleGenerate() {
+      updateSpeakerVisibility();
+      const count = getSceneCount(), isManualTheme = document.getElementById("manualThemeToggle").checked, customTheme = document.getElementById("manualThemeInput").value.trim(), apiKey = document.getElementById("apiKey").value.trim();
+      const selKey = document.getElementById("themeSelect").value, baseTheme = THEMES[selKey] || THEMES.horor_kotak_makan;
+      const title = isManualTheme && customTheme ? customTheme : baseTheme.titleId;
+      const style = getSelectedStyle(), horror = isHorrorContext(baseTheme.cat, style);
+      const negPrompt = (document.getElementById("kidsNegToggle").checked && !horror) ? KIDS_NEGATIVE_PROMPT : (horror ? HORROR_NEGATIVE_PROMPT : "distorted hands, watermark, text artifacts");
+      const mood = mode === "manual" ? document.getElementById("mMood").value.trim() : baseTheme.moodId;
+      const lock = mode === "manual" ? document.getElementById("mLock").value.trim() : (baseTheme.tempLock || baseTheme.lockId);
+      const propAnchor = baseTheme.propAnchor || "properti utama konsisten";
+      const aspect = document.getElementById("aspectSelect").value, dur = document.getElementById("durationSelect").value, lang = document.getElementById("langSelect").value;
+      const audioMode = document.getElementById("audioMode").value, lenMode = document.getElementById("monologLength").value, voiceTone = document.getElementById("voiceTone").value;
+      const speaker1 = document.getElementById("speaker1").value, speaker2 = document.getElementById("speaker2").value, promptStyle = document.getElementById("promptStyleSelect").value;
+      const lockFace = document.getElementById("lockFaceToggle").checked, lockVoice = document.getElementById("lockVoiceToggle").checked, realism = document.getElementById("realismToggle").checked;
+      const incChar = document.getElementById("includeCharSheetToggle").checked, incMeta = document.getElementById("includeMetaToggle").checked;
+      const btn = document.getElementById("generateBtn");
+
+      renderCopyButtons(count);
+
+      updateMonologHint();
+      if (isManualTheme && customTheme && !apiKey) showToast("Tema manual tanpa API key: adegan tetap mengikuti preset. Isi Gemini API key untuk cerita sesuai tema.");
+      else if (lang === "en") showToast("Mode English: teks adegan masih Bahasa Indonesia.");
+      if (isManualTheme && customTheme && apiKey) {
+        btn.disabled = true; btn.textContent = "⏳ Menyusun Storyboard AI...";
+        try {
+          const prompt = `Buat Master Prompt + ${count} scene berantai (Last-Frame Handoff) untuk tema "${customTheme}" bergaya "${style}", durasi ${dur}s, rasio ${aspect}, audio ${audioMode} (${voiceTone}). Awali tiap scene dengan "🎬 Scene 1 –", dst.`;
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+          const data = await res.json(); const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          if (!text) throw new Error("Empty");
+          currentFullOutput = text; const parts = text.split(/(?=🎬 Scene \d+)/g);
+          currentMasterPrompt = parts[0]?.trim() || text; currentScenes = parts.filter(p => p.trim().startsWith("🎬 Scene"));
+          currentCharSheet = incChar ? buildCharacterSheet({ title: customTheme, style, lock, lang, age: "Umum", negPrompt }) : "";
+          currentMetaPack = incMeta ? buildMetaPack({ title: customTheme, style, aspect, age: "Umum", negPrompt, totalScenes: count, dur }) : "";
+          refreshOutputView(); pushHistory(customTheme, `${count} Scene • AI`, text); showToast("Storyboard AI berhasil dibuat!");
+        } catch (e) { showToast("Gagal panggil Gemini API."); }
+        finally { btn.disabled = false; btn.textContent = "✨ Generate Master Prompt & Storyboard Lengkap"; }
+        return;
+      }
+
+      const scenesData = getScenesForCount(baseTheme, count).map((s, idx) => {
+        if (mode === "manual" && document.getElementById(`msTitle${idx}`)) {
+          return { t: document.getElementById(`msTitle${idx}`).value.trim(), a: document.getElementById(`msActions${idx}`).value.trim(), au: document.getElementById(`msAudio${idx}`).value.trim(), dlg: document.getElementById(`msDialog${idx}`).value.trim() };
+        }
+        return { ...s, dlg: audioMode === "monolog" ? formatMonologByLength(s.mono, idx, count, lenMode) : (audioMode === "dialog" ? buildDialogLines(s.dial, getDialogSpeakers()) : "") };
+      });
+
+      const opts = { title, style, mood, lock, propAnchor, dur, aspect, lang, audioMode, voiceTone, speaker1, speaker2, speakers: getDialogSpeakers(), promptStyle, lockFace, lockVoice, totalScenes: count, cat: baseTheme.cat, age: baseTheme.age || "Umum", negPrompt, realism };
+      currentMasterPrompt = buildMasterPrompt(opts);
+      currentScenes = scenesData.map((s, idx) => formatScenePrompt(s, idx, { ...opts, prevTitle: idx > 0 ? scenesData[idx - 1].t : "", prevAction: idx > 0 ? scenesData[idx - 1].a : "" }));
+      currentCharSheet = incChar ? buildCharacterSheet(opts) : "";
+      currentMetaPack = incMeta ? buildMetaPack({ ...opts, totalSec: sumSceneDurations(currentScenes) }) : "";
+      currentFullOutput = [currentMasterPrompt, currentCharSheet, ...currentScenes, currentMetaPack].filter(Boolean).join("\n\n");
+
+      currentHandoff = document.getElementById("i2vToggle").checked && count > 1 ? buildHandoffGuide(dur, count) : "";
+      if (currentHandoff) currentFullOutput += "\n\n" + currentHandoff;
+      refreshOutputView();
+      renderWarnings(scenesData, dur, audioMode, voiceTone, THEMES[selKey] && THEMES[selKey].scenes.length > count);
+      pushHistory(title, `${count}×${dur}d • ${audioMode}`, currentFullOutput);
+    }
+
+    function buildHandoffGuide(dur, count) {
+      return `=== PANDUAN SAMBUNG KLIP (IMAGE-TO-VIDEO) ===
+Tujuan: setiap klip mulai persis dari frame terakhir klip sebelumnya, sehingga gerakan, cahaya, dan posisi karakter menyambung.
+1. Generate Scene 1 dari Master Prompt + Scene 1 (gunakan gambar referensi karakter bila ada).
+2. Unduh klip Scene 1, buka di pemutar, lalu jeda di detik terakhir (sebelum fade-out atau transisi). Simpan frame itu sebagai gambar.
+3. Generate Scene 2 dengan gambar tadi sebagai gambar awal, lalu tempel prompt Scene 2.
+4. Ulangi untuk Scene 3 sampai Scene ${count}: frame terakhir klip N = gambar awal klip N+1.
+5. Gabungkan semua klip berurutan di editor video (durasi tiap klip ${dur} detik).
+Catatan: bila frame terakhir terlalu gelap atau kabur, ambil frame sebelumnya (sekitar 0,5 detik sebelum akhir).`;
+    }
+    function sumSceneDurations(scenes) {
+      return (scenes || []).reduce((sum, sc) => { const m = String(sc).match(/\((\d+)d,/); return sum + (m ? parseInt(m[1], 10) : 0); }, 0);
+    }
+    function renderWarnings(scenesList, dur, audioMode, voiceTone, skipped) {
+      const box = document.getElementById("warnBox"); if (!box) return;
+      const autoSync = document.getElementById("autoSyncSceneToggle").checked;
+      const maxSec = autoSync ? 8 : (parseInt(dur, 10) || 8);
+      const msgs = [];
+      if (skipped) msgs.push("Anda memilih lebih sedikit scene dari total adegan; beberapa adegan dilewati sehingga cerita bisa melompat.");
+      if (audioMode !== "asmr") scenesList.forEach((s, i) => {
+        const est = estimateSpeechSecondsByTone(s.dlg, voiceTone);
+        if (s.dlg && est > maxSec) msgs.push(`Scene ${i + 1}: dialog ~${est} detik, melebihi batas ${maxSec} detik. Perpendek kalimatnya.`);
+      });
+      if (document.getElementById("langSelect").value === "en") msgs.push("Mode English: teks masih Bahasa Indonesia. Klik 🌐 English (AI) untuk menerjemahkan.");
+      if (audioMode === "dialog" && new Set(getDialogSpeakers()).size < getDialogSpeakers().length)
+        msgs.push("Ada pembicara yang memakai peran suara sama. Pilih karakter suara yang berbeda untuk tiap pembicara.");
+      const selT = THEMES[document.getElementById("themeSelect").value];
+      if (selT && selT.isKids && !document.getElementById("kidsNegToggle").checked)
+        msgs.push("Negatif ramah anak dimatikan untuk tema anak. Aktifkan kembali kecuali memang diperlukan.");
+      if (audioMode === "dialog" && getDialogSpeakers().length >= 3 && msgs.some(m => m.includes("melebihi")))
+        msgs.push("Dialog 3–4 orang: pakai durasi 6 detik, atau tulis baris dialog 1–4 kata di mode Manual.");
+      box.innerHTML = msgs.length
+        ? msgs.map(m => `<div class="px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30">⚠️ ${escapeHtml(m)}</div>`).join("")
+        : `<div class="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-200">✅ Semua scene siap dipakai: durasi dan dialog sudah sesuai.</div>`;
+    }
+    function renderCardPreview() {
+      const wrap = document.getElementById("cardPreview"), count = currentScenes.length;
+      // durasi default 8 detik (kompatibel klip AI video)
+      const totalSec = sumSceneDurations(currentScenes);
+      document.getElementById("totalDurLabel").textContent = `Total Durasi: ${totalSec} detik (${count} scene, sudah mengikuti durasi tiap scene)`;
+      let html = `<div class="scene-card rounded-xl border border-amber-500/40 bg-amber-500/5 p-3.5 space-y-1.5"><div class="flex justify-between gap-2"><span class="text-[11px] font-extrabold uppercase text-amber-400">👑 Master Prompt</span><button onclick="copyMaster()" class="px-2 py-0.5 text-[10px] font-bold rounded-lg bg-amber-500 text-slate-950">Copy</button></div><pre class="whitespace-pre-wrap text-[11px] text-slate-200 font-mono">${escapeHtml(currentMasterPrompt)}</pre></div>`;
+      currentScenes.forEach((sc, idx) => {
+        html += `<div class="scene-card rounded-xl border border-slate-700 bg-slate-950 p-3.5 space-y-2"><div class="flex justify-between gap-2"><span class="text-xs font-bold text-emerald-300">Scene ${idx + 1}</span><div class="flex gap-1"><button onclick="moveSceneOrder(${idx}, -1)" ${idx === 0 ? "disabled" : ""} class="px-1.5 py-0.5 text-[10px] rounded bg-slate-800 disabled:opacity-30">▲</button><button onclick="moveSceneOrder(${idx}, 1)" ${idx === count - 1 ? "disabled" : ""} class="px-1.5 py-0.5 text-[10px] rounded bg-slate-800 disabled:opacity-30">▼</button><button onclick="copyScene(${idx})" class="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-800">Copy</button><button onclick="copyMasterPlusScene(${idx})" class="px-2 py-0.5 text-[10px] font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">+ Master</button></div></div><pre class="whitespace-pre-wrap text-[11px] text-slate-200 font-mono">${escapeHtml(sc)}</pre></div>`;
+      });
+      if (currentCharSheet) html += `<div class="scene-card rounded-xl border border-purple-500/40 bg-purple-500/5 p-3.5 space-y-1.5"><div class="flex justify-between"><span class="text-[11px] font-bold text-purple-300">🧑‍🎨 Character Sheet 5 Sudut</span><button onclick="copyTextSafe(currentCharSheet, 'Character Sheet disalin!')" class="px-2 py-0.5 text-[10px] font-bold rounded bg-purple-500 text-white">Copy</button></div><pre class="whitespace-pre-wrap text-[11px] text-slate-200 font-mono">${escapeHtml(currentCharSheet)}</pre></div>`;
+      if (currentMetaPack) html += `<div class="scene-card rounded-xl border border-pink-500/40 bg-pink-500/5 p-3.5 space-y-1.5"><div class="flex justify-between"><span class="text-[11px] font-bold text-pink-300">📺 Paket YouTube, BGM & Thumbnail</span><button onclick="copyTextSafe(currentMetaPack, 'Paket YouTube disalin!')" class="px-2 py-0.5 text-[10px] font-bold rounded bg-pink-500 text-white">Copy</button></div><pre class="whitespace-pre-wrap text-[11px] text-slate-200 font-mono">${escapeHtml(currentMetaPack)}</pre></div>`;
+      if (currentHandoff) html += `<div class="scene-card rounded-xl border border-sky-500/40 bg-sky-500/5 p-3.5 space-y-1.5"><span class="text-[11px] font-bold text-sky-300">🔗 Panduan Sambung Klip</span><pre class="whitespace-pre-wrap text-[11px] text-slate-200 font-mono">${escapeHtml(currentHandoff)}</pre></div>`;
+      wrap.innerHTML = html;
+    }
+
+    function switchOutputTab(tab) {
+      outputTab = tab; const clsOff = "px-2.5 py-1 text-[11px] font-bold rounded-lg bg-slate-800 text-slate-300 hover:text-white";
+      document.getElementById("viewCardsBtn").className = tab === "cards" ? "px-2.5 py-1 text-[11px] font-bold rounded-lg bg-amber-500 text-slate-950" : clsOff;
+      document.getElementById("viewAllBtn").className = tab === "all" ? "px-2.5 py-1 text-[11px] font-bold rounded-lg bg-amber-500 text-slate-950" : clsOff;
+      document.getElementById("viewCharBtn").className = tab === "char" ? "px-2.5 py-1 text-[11px] font-bold rounded-lg bg-purple-500 text-white" : clsOff;
+      document.getElementById("viewMetaBtn").className = tab === "meta" ? "px-2.5 py-1 text-[11px] font-bold rounded-lg bg-pink-500 text-white" : clsOff;
+      refreshOutputView();
+    }
+    function refreshOutputView() {
+      const ta = document.getElementById("output"), cards = document.getElementById("cardPreview");
+      if (outputTab === "cards") { ta.classList.add("hidden"); cards.classList.remove("hidden"); renderCardPreview(); }
+      else { cards.classList.add("hidden"); ta.classList.remove("hidden"); ta.value = outputTab === "char" ? currentCharSheet : (outputTab === "meta" ? currentMetaPack : currentFullOutput); }
+    }
+    function randomAll() { const keys = Object.keys(THEMES), rKey = keys[Math.floor(Math.random() * keys.length)]; document.getElementById("categoryFilter").value = "all"; document.getElementById("themeSearch").value = ""; filterThemeOptions(); document.getElementById("themeSelect").value = rKey; applySmartPreset(rKey); loadThemeToManual(rKey); handleGenerate(); showToast("Ide acak diterapkan!"); }
+    function pushHistory(title, style, content) { historyItems.unshift({ title: String(title).slice(0, 44), style: String(style).slice(0, 26), content }); historyItems = historyItems.slice(0, 8); try { localStorage.setItem("storyboardHistoryV5", JSON.stringify(historyItems)); } catch (e) {} renderHistory(); }
+    function renderHistory() { const el = document.getElementById("historyList"); el.innerHTML = historyItems.length ? historyItems.map((h, i) => `<button onclick="restoreHistory(${i})" class="w-full text-left px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 flex items-center justify-between gap-2"><span class="truncate text-slate-300 font-medium">${escapeHtml(h.title)}</span><span class="text-[10px] text-amber-400 shrink-0">${escapeHtml(h.style)}</span></button>`).join("") : `<span class="text-slate-500 italic">Belum ada riwayat.</span>`; }
+    function restoreHistory(i) { const item = historyItems[i]; if (!item) return; currentFullOutput = item.content; const parts = item.content.split(/(?=🎬 Scene \d+)/g); currentMasterPrompt = parts[0] || item.content; currentScenes = parts.filter(p => p.trim().startsWith("🎬 Scene")); renderCopyButtons(currentScenes.length || 6); switchOutputTab("all"); showToast("Riwayat dimuat!"); }
+    function clearHistory() { historyItems = []; try { localStorage.removeItem("storyboardHistoryV5"); } catch (e) {} renderHistory(); }
+    function downloadTxt() { const b = new Blob([currentFullOutput], { type: "text/plain;charset=utf-8" }); const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = "storyboard_studio_pro_v6_4.txt"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
+    function downloadMd() { const b = new Blob([`# Universal Storyboard Studio Pro v6.4\n\n${currentFullOutput}`], { type: "text/markdown;charset=utf-8" }); const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = "storyboard_studio_pro_v6_4.md"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
+    function downloadJson() { const b = new Blob([JSON.stringify({ app: "Universal Storyboard Studio Pro v6.4", masterPrompt: currentMasterPrompt, characterSheet: currentCharSheet, scenes: currentScenes, youtubeMeta: currentMetaPack }, null, 2)], { type: "application/json;charset=utf-8" }); const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = "storyboard_studio_pro_v6_4.json"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
+    function printStoryboard() { if (outputTab !== "cards") switchOutputTab("cards"); setTimeout(() => window.print(), 200); }
+    function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.remove("opacity-0", "translate-y-2"); setTimeout(() => t.classList.add("opacity-0", "translate-y-2"), 1800); }
+    function copyMaster() { copyTextSafe(currentMasterPrompt || currentFullOutput, "Master Prompt disalin!"); }
+    async function translateToEnglish() {
+      if (!currentFullOutput) { showToast("Buat storyboard dulu."); return; }
+      const apiKey = document.getElementById("apiKey").value.trim();
+      const instr = "Terjemahkan SELURUH prompt berikut ke Bahasa Inggris yang natural untuk prompt video AI (Veo). Aturan: pertahankan struktur, label, nomor scene, durasi (angka + d), rasio, nama karakter, dan tanda kutip dialog. Jumlah kata dialog dan narasi harus sama atau lebih pendek agar muat dalam klip. Jangan menambah penjelasan. Keluarkan hanya hasil terjemahan.\n\n";
+      if (!apiKey) { copyTextSafe(instr + currentFullOutput, "Prompt terjemahan disalin! Tempel ke Gemini/ChatGPT."); return; }
+      showToast("Menerjemahkan ke English...");
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: instr + currentFullOutput }] }] }) });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json(); const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        if (!text) throw new Error("Empty");
+        currentFullOutput = text;
+        const parts = text.split(/(?=🎬 Scene \d+)/g);
+        currentMasterPrompt = parts[0]?.trim() || text; currentScenes = parts.filter(p => p.trim().startsWith("🎬 Scene"));
+        refreshOutputView(); showToast("Terjemahan English selesai. Cek ulang sebelum dipakai.");
+      } catch (e) { showToast("Gagal menerjemahkan. Coba lagi, atau salin prompt dan tempel ke Gemini."); }
+    }
+    function copyAll() { copyTextSafe(outputTab === "cards" ? currentFullOutput : document.getElementById("output").value, "Isi storyboard disalin!"); }
+    function copyScene(idx) { copyTextSafe(currentScenes[idx] || currentFullOutput, `Scene ${idx + 1} disalin!`); }
+    function copyMasterPlusScene(idx) { copyTextSafe(`${currentMasterPrompt}\n\n${currentScenes[idx] || ""}`, `Master + Scene ${idx + 1} disalin!`); }
+    function copyAndOpen(url, name) { copyTextSafe(currentScenes[0] || currentFullOutput, `Scene 1 disalin! Membuka ${name}...`); setTimeout(() => window.open(url, "_blank", "noopener,noreferrer"), 400); }
+
+    init();
+  </script>
+</body>
+</html>
